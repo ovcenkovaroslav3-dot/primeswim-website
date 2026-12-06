@@ -34,6 +34,7 @@ export default function SchedulePage() {
       <BlogTeaser
         tone="alt"
         slugs={[
+          'plavanie-po-vyhodnym-v-levoberezhnom',
           'pervoe-zanyatie-po-plavaniyu-cheklist',
           'spravka-v-bassein-dlya-rebenka',
         ]}

@@ -24,6 +24,7 @@ import { article as sroki } from './blog/sroki.ts';
 import { article as razryady } from './blog/razryady.ts';
 import { article as basseinyHimki } from './blog/basseiny-himki.ts';
 import { article as pervySport } from './blog/pervy-sport.ts';
+import { article as plavanieVyhodnye } from './blog/plavanie-vyhodnye.ts';
 
 /** Абзац/подзаголовок/список — минимальный набор, который покрывает все тексты. */
 export type BlogBlock =
@@ -73,6 +74,7 @@ export const articles: BlogArticle[] = [
   razryady,
   basseinyHimki,
   pervySport,
+  plavanieVyhodnye,
 ];
 
 export function getArticle(slug: string): BlogArticle | undefined {
@@ -111,6 +113,10 @@ export function lastModified(article: BlogArticle): string {
   Инварианты стережёт blog.test.ts.
 */
 export const relatedSlugs: Record<string, string[]> = {
+  'plavanie-po-vyhodnym-v-levoberezhnom': [
+    'pervoe-zanyatie-po-plavaniyu-cheklist',
+    's-kakogo-vozrasta-otdavat-rebenka-v-bassein',
+  ],
   's-kakogo-vozrasta-otdavat-rebenka-v-bassein': [
     'rebenok-boitsya-vody-chto-delat',
     'pervoe-zanyatie-po-plavaniyu-cheklist',
