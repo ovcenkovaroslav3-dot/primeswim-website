@@ -96,6 +96,32 @@ async function checkHomeBooking() {
   }
 }
 
+async function checkPoolBooking(javaScriptEnabled) {
+  const page = await browser.newPage({
+    ...devices['iPhone 13'],
+    viewport: { width: 390, height: 844 },
+    reducedMotion: 'reduce',
+    javaScriptEnabled,
+  });
+  try {
+    await page.goto(base + '/bassein/');
+    const link = page.locator('#pool').getByRole('link', {
+      name: 'Выбрать время пробного', exact: true,
+    });
+    const box = await link.boundingBox();
+    assert.ok(box && box.y >= 0 && box.y + box.height <= 844, 'Кнопка бассейна видна на первом экране');
+    assert.equal(await link.getAttribute('href'), '#booking');
+    await link.click();
+    await page.waitForURL('**/bassein/#booking');
+    await page.locator('#booking form').waitFor({ state: 'visible' });
+    if (javaScriptEnabled) {
+      await page.waitForFunction(() => !document.querySelector('#booking form fieldset')?.disabled);
+    }
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkWednesdayAvailable() {
   const page = await browser.newPage(devices['iPhone 13']);
   try {
@@ -120,6 +146,10 @@ async function checkWednesdayAvailable() {
 try {
   await checkWednesdayAvailable();
   await checkHomeBooking();
+  for (const javaScriptEnabled of [true, false]) {
+    await checkPoolBooking(javaScriptEnabled);
+    console.log('/bassein/: переход к форме', javaScriptEnabled ? 'с JavaScript' : 'без JavaScript', 'OK');
+  }
   console.log('Главная: контакты видны при открытом уведомлении о cookie');
   for (const path of ['/raspisanie/', '/price/']) {
     for (const slow of [false, true]) {

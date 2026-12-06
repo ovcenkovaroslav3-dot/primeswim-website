@@ -4,6 +4,8 @@ import { FinalCta } from '@/components/sections/FinalCta';
 import { Pool } from '@/components/sections/Pool';
 import { Training } from '@/components/sections/Training';
 import { StructuredData } from '@/components/StructuredData';
+import { ButtonLink } from '@/components/ui';
+import { prices } from '@/content/prices';
 import { pageMetadata, seo } from '@/content/seo';
 
 export const metadata = pageMetadata(seo.pool);
@@ -14,6 +16,9 @@ export const metadata = pageMetadata(seo.pool);
   заходом узнаёт, как пройдёт занятие.
 */
 export default function PoolPage() {
+  const trial = prices.find((price) => price.id === 'trial');
+  const trialPrice = trial ? new Intl.NumberFormat('ru-RU').format(trial.amount) : null;
+
   return (
     <>
       {/*
@@ -34,7 +39,20 @@ export default function PoolPage() {
         />
       </div>
 
-      <Pool headingAs="h1" />
+      <Pool
+        headingAs="h1"
+        introAction={
+          <div className="mt-6">
+            <p className="max-w-[62ch] text-sm leading-relaxed text-white/80">
+              Пробное для детей от 7 лет: 45 минут{trialPrice ? `, ${trialPrice} ₽` : ''}.
+              {' '}Свободное место подтвердит администратор.
+            </p>
+            <ButtonLink href="#booking" className="mt-3 max-w-full">
+              Выбрать время пробного
+            </ButtonLink>
+          </div>
+        }
+      />
       <Training />
 
       <BlogTeaser

@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { Picture } from '../Picture';
 import { ButtonLink, buttonClass, sectionTitleClass } from '../ui';
 
@@ -16,7 +18,10 @@ import { routeSteps, routeTransit } from '@/content/route';
   оказывалась только в начале и в конце. Эта секция стоит ровно посередине
   того разрыва.
 */
-export function Pool({ headingAs = 'h2' }: { headingAs?: 'h1' | 'h2' } = {}) {
+export function Pool({
+  headingAs = 'h2',
+  introAction,
+}: { headingAs?: 'h1' | 'h2'; introAction?: ReactNode } = {}) {
   const Heading = headingAs;
   // «Как добраться» на своей странице идёт сразу за h1 — без промежуточного h2 это был бы пропуск уровня
   const RouteHeading = headingAs === 'h1' ? 'h2' : 'h3';
@@ -62,6 +67,7 @@ export function Pool({ headingAs = 'h2' }: { headingAs?: 'h1' | 'h2' } = {}) {
           <p className="mt-5 max-w-[62ch] leading-relaxed text-white/70">
             {site.pool.lead}
           </p>
+          {introAction}
         </div>
 
         {/*
