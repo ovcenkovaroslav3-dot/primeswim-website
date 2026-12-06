@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { readdirSync, readFileSync } from 'node:fs';
+import { prices } from './prices.ts';
 
 import {
   articles,
@@ -122,8 +123,8 @@ const articleText = (article: (typeof articles)[number]): string =>
     ...article.faq.flatMap((item) => [item.question, item.answer]),
   ].join('\n');
 
-test('в разделе девять статей и три слитых адреса', () => {
-  assert.equal(articles.length, 9);
+test('в разделе десять статей и три слитых адреса', () => {
+  assert.equal(articles.length, 10);
   assert.equal(Object.keys(blogRedirects).length, 3);
 });
 
@@ -185,8 +186,18 @@ test('dateModified задан в формате даты и не раньше п
   }
 });
 
-test('в текстах статей нет цен: они живут на /price/', () => {
+test('в статьях нет локальных цен, кроме пробного из общего тарифа', () => {
+  const trial = prices.find((price) => price.id === 'trial');
+  assert.ok(trial);
+  const trialPrice = `${new Intl.NumberFormat('ru-RU').format(trial.amount)} ₽`;
   for (const article of articles) {
-    assert.ok(!articleText(article).includes('₽'), `${article.slug}: цена в тексте статьи`);
+    const text = articleText(article);
+    if (article.slug === 'plavanie-po-vyhodnym-v-levoberezhnom') {
+      assert.ok(text.includes(trialPrice));
+      assert.ok(text.includes('](/raspisanie/#booking)'));
+      assert.ok(!text.replace(trialPrice, '').includes('₽'));
+    } else {
+      assert.ok(!text.includes('₽'), `${article.slug}: цена в тексте статьи`);
+    }
   }
 });
