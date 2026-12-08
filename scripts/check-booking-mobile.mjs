@@ -169,14 +169,59 @@ async function checkPickerHandoff(width) {
       if (expected.length) assert.equal(await note.inputValue(), `Подбор на сайте: ${expected.join('; ')}.`);
       else assert.equal(await note.count(), 0);
     }
-    console.log(`Подбор ${width}px: оба перехода, пустые и частичные ответы OK`);
+    await page.goto(base);
+    await page.waitForFunction(() => !document.querySelector('form fieldset')?.disabled);
+    await picker.getByRole('button', { name: 'Младше 7 лет' }).click();
+    assert.match(await picker.innerText(), /возможны исключения/);
+    assert.equal(await picker.getByText('Какие дни удобнее?').count(), 0);
+    await picker.getByRole('button', { name: 'Уточнить у администратора' }).click();
+    const form = page.locator('#booking form');
+    assert.equal(await form.locator('[name=age]').inputValue(), 'under-7');
+    assert.equal(await form.locator('[name=slot]').inputValue(), '');
+    assert.equal(await form.locator('[name=program]').inputValue(), '');
+    await picker.getByRole('button', { name: 'Изменить возраст' }).click();
+    await picker.getByRole('button', { name: '7–8 лет' }).click();
+    await picker.getByText('Как ребёнок чувствует себя в воде?').waitFor();
+    console.log(`Подбор ${width}px: полный, частичный, уточнение до 7 лет и смена возраста OK`);
+  } finally {
+    await page.close();
+  }
+}
+
+async function checkTariffAmounts(width) {
+  const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
+  try {
+    await page.goto(base + '/price/');
+    const cards = page.locator('#prices li');
+    const amounts = (await cards.allInnerTexts()).map((text) => text.match(/\d[\d\s]*₽/u)[0]);
+    const summary = page.getByRole('group', { name: 'Ваш выбор' });
+    const normalize = (s) => s.replace(/\s+/gu, ' ');
+    for (const [i, amount] of amounts.entries()) {
+      const card = cards.nth(i);
+      await card.getByRole('link', { name: /Записаться/ }).click();
+      await summary.waitFor();
+      const text = normalize(await summary.innerText());
+      assert.ok(text.includes(`Пробное занятие — ${normalize(amounts[0])}.`));
+      if (i === 0) assert.doesNotMatch(text, /После пробного/);
+      else {
+        const title = await card.getByRole('heading').innerText();
+        assert.ok(text.includes(`После пробного: ${title} — ${normalize(amount)} за занятие в абонементе.`));
+      }
+    }
+    await summary.getByRole('button', { name: 'Изменить тариф' }).click();
+    await page.locator('#lead-tariff').selectOption('');
+    assert.equal(await summary.count(), 0);
+    console.log(`/price/ ${width}px: цены пробного и абонемента совпадают с карточками, сброс работает`);
   } finally {
     await page.close();
   }
 }
 
 try {
-  for (const width of [390, 1440]) await checkPickerHandoff(width);
+  for (const width of [390, 1440]) {
+    await checkPickerHandoff(width);
+    await checkTariffAmounts(width);
+  }
   await checkWednesdayAvailable();
   await checkHomeBooking();
   for (const javaScriptEnabled of [true, false]) {

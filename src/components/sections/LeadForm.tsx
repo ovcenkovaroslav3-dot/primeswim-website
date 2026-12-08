@@ -67,6 +67,8 @@ const fieldClass =
 
 /** Адрес приёмника заявок. Пустой — значит форма отправлять некуда. */
 const endpoint = process.env.NEXT_PUBLIC_LEAD_ENDPOINT?.trim() || '';
+const trial = prices.find((price) => price.id === 'trial');
+const rub = (amount: number) => `${amount.toLocaleString('ru-RU')} ₽`;
 
 function fieldBorder(hasError: boolean) {
   return hasError ? 'border-red-400' : 'border-hairline dark:border-ink-muted/60';
@@ -529,7 +531,18 @@ export function LeadForm() {
             <p id="lead-summary-title" className="text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">Ваш выбор</p>
             <ul role="status" className="mt-1">
               {selectedSlot ? <SummaryRow text={`Время: ${selectedSlot.label}`} change="Изменить время" onChange={() => editWish('lead-slot')} /> : null}
-              {selectedTariff ? <SummaryRow text={`Тариф: ${selectedTariff.title}`} change="Изменить тариф" onChange={() => editWish('lead-tariff')} /> : null}
+              {selectedTariff && trial && selectedTariff.id !== trial.id ? (
+                <li className="mt-2">Пробное занятие — {rub(trial.amount)}. Оплачивается отдельно.</li>
+              ) : null}
+              {selectedTariff ? (
+                <SummaryRow
+                  text={selectedTariff.id === 'trial'
+                    ? `Пробное занятие — ${rub(selectedTariff.amount)}.`
+                    : `После пробного: ${selectedTariff.title} — ${rub(selectedTariff.amount)} за занятие в абонементе.`}
+                  change="Изменить тариф"
+                  onChange={() => editWish('lead-tariff')}
+                />
+              ) : null}
               {values.program ? <SummaryRow text={`Направление: ${selectedProgram?.label}`} change="Изменить программу" onChange={() => editWish('lead-program')} /> : null}
               {note ? <SummaryRow text="Ответы подбора сохранены." change="Изменить ответы подбора" onChange={() => editWish('lead-note')} /> : null}
             </ul>
@@ -571,7 +584,7 @@ export function LeadForm() {
             </p>
           ) : values.age === 'under-7' ? (
             <p id="lead-age-note" className="mt-2 text-sm text-ink-muted">
-              Обычно набираем с 7 лет — напишите, обсудим ваш случай.
+              Обычно набираем с 7 лет, но возможны исключения. Оставьте заявку, и администратор уточнит, подойдёт ли ребёнку группа.
             </p>
           ) : null}
         </div>

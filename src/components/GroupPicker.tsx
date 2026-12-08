@@ -81,6 +81,7 @@ export function GroupPicker() {
   const started = useRef(false);
 
   const done = index >= steps.length;
+  const askAboutAge = index > 0 && answers.age === 'under-7';
   const match = done ? matchGroup(answers as PickerAnswers, slotOptions) : null;
   const program = match ? programs.find((p) => p.id === match.program) : null;
 
@@ -106,7 +107,7 @@ export function GroupPicker() {
       trackGoal('quiz_start');
     }
     moved.current = true;
-    setAnswers((a) => ({ ...a, [step]: value }));
+    setAnswers((a) => step === 'age' ? { age: value } : { ...a, [step]: value });
     setIndex((i) => i + 1);
   };
 
@@ -121,9 +122,9 @@ export function GroupPicker() {
     trackGoal('quiz_to_form', match ? { program: match.program } : undefined);
     requestBooking({
       age: answers.age,
-      program: match?.program,
-      slot: match ? slot : undefined,
-      note: match?.summary ?? summarizeAnswers(answers),
+      program: askAboutAge ? '' : match?.program,
+      slot: askAboutAge ? '' : match ? slot : undefined,
+      note: askAboutAge ? 'Хочу уточнить возможность занятий до 7 лет.' : match?.summary ?? summarizeAnswers(answers),
     });
   };
 
@@ -150,7 +151,17 @@ export function GroupPicker() {
         </a>
       </div>
 
-      {!done ? (
+      {askAboutAge ? (
+        <div className="mt-6">
+          <p ref={headingRef} tabIndex={-1} className="text-base font-medium outline-none">
+            Обычно набираем с 7 лет, но возможны исключения. Администратор уточнит, подойдёт ли ребёнку группа.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button type="button" onClick={book} data-goal="cta_booking" className={chipClass}>Уточнить у администратора</button>
+            <button type="button" onClick={restart} className="min-h-11 text-sm link-draw">Изменить возраст</button>
+          </div>
+        </div>
+      ) : !done ? (
         <div className="mt-6">
           <div className="flex items-center justify-between gap-4">
             <p
