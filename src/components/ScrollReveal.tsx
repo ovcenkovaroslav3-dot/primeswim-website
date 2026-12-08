@@ -48,8 +48,10 @@ export function ScrollReveal() {
 
   useEffect(() => {
     const root = document.documentElement;
+    // .reveal-draw — элемент виден всегда, ждёт только его декорация
+    // (канаты «Табло недели», см. globals.css)
     const targets = document.querySelectorAll<HTMLElement>(
-      '.reveal, .reveal-mask',
+      '.reveal, .reveal-mask, .reveal-draw',
     );
 
     const reduced = window.matchMedia(
