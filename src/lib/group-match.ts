@@ -104,6 +104,15 @@ function pickProgram(level: SwimLevel, goal: SwimGoal): Pick<GroupMatch, 'progra
   };
 }
 
+export function summarizeAnswers({ level, goal, days }: Partial<PickerAnswers>): string {
+  const parts = [
+    level && levelLabels[level].toLowerCase(),
+    goal && `цель — ${goalLabels[goal].toLowerCase()}`,
+    days && `дни — ${daysLabels[days].toLowerCase()}`,
+  ].filter(Boolean);
+  return parts.length ? `Подбор на сайте: ${parts.join('; ')}.` : '';
+}
+
 export function matchGroup(answers: PickerAnswers, slots: readonly SlotOption[]): GroupMatch {
   const { program, reason } = pickProgram(answers.level, answers.goal);
 
@@ -119,8 +128,6 @@ export function matchGroup(answers: PickerAnswers, slots: readonly SlotOption[])
       answers.age === 'under-7'
         ? 'Обычно набираем с 7 лет. Оставьте заявку — обсудим ваш случай.'
         : null,
-    summary: `Подбор на сайте: ${levelLabels[answers.level].toLowerCase()}; цель — ${goalLabels[
-      answers.goal
-    ].toLowerCase()}; дни — ${daysLabels[answers.days].toLowerCase()}.`,
+    summary: summarizeAnswers(answers),
   };
 }
