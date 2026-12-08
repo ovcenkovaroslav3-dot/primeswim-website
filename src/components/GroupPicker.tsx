@@ -11,6 +11,7 @@ import {
   goalLabels,
   levelLabels,
   matchGroup,
+  summarizeAnswers,
   type DaysPreference,
   type PickerAnswers,
   type SwimGoal,
@@ -117,13 +118,12 @@ export function GroupPicker() {
   };
 
   const book = () => {
-    if (!match) return;
-    trackGoal('quiz_to_form', { program: match.program });
+    trackGoal('quiz_to_form', match ? { program: match.program } : undefined);
     requestBooking({
       age: answers.age,
-      program: match.program,
-      slot,
-      note: match.summary,
+      program: match?.program,
+      slot: match ? slot : undefined,
+      note: match?.summary ?? summarizeAnswers(answers),
     });
   };
 
@@ -138,6 +138,11 @@ export function GroupPicker() {
         </h3>
         <a
           href="#booking"
+          onClick={(event) => {
+            if (!answers.age || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            book();
+          }}
           data-goal="cta_booking"
           className="inline-flex min-h-11 items-center text-sm font-medium text-white/80 link-draw underline-offset-4 hover:text-white"
         >

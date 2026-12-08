@@ -143,7 +143,40 @@ async function checkWednesdayAvailable() {
   }
 }
 
+async function checkPickerHandoff(width) {
+  const page = await browser.newPage({
+    ...(width === 390 ? devices['iPhone 13'] : {}),
+    viewport: { width, height: 844 }, reducedMotion: 'reduce',
+  });
+  const picker = page.locator('#podbor');
+  const answers = ['7–8 лет', 'Пока не держится на воде', 'Научиться плавать', 'Будни, вечер'];
+  try {
+    for (const [count, shortcut] of [[0, true], [1, true], [2, true], [3, true], [4, true], [4, false]]) {
+      await page.goto(base);
+      await page.waitForFunction(() => !document.querySelector('form fieldset')?.disabled);
+      for (const name of answers.slice(0, count)) {
+        await picker.getByRole('button', { name, exact: true }).click();
+      }
+      if (count === 4) await picker.getByRole('button', { name: 'Вторник, 19:45' }).click();
+      await (shortcut ? picker.getByRole('link') : picker.getByRole('button', { name: 'Записаться на пробное' })).click();
+      await page.waitForURL('**/#booking');
+      const form = page.locator('#booking form');
+      assert.equal(await form.locator('[name=age]').inputValue(), count ? '7-8' : '');
+      assert.equal(await form.locator('[name=program]').inputValue(), count === 4 ? 'beginners' : '');
+      assert.equal(await form.locator('[name=slot]').inputValue(), count === 4 ? 'tue-19:45' : '');
+      const note = form.locator('#lead-note');
+      const expected = ['пока не держится на воде', 'цель — научиться плавать', 'дни — будни, вечер'].slice(0, Math.max(0, count - 1));
+      if (expected.length) assert.equal(await note.inputValue(), `Подбор на сайте: ${expected.join('; ')}.`);
+      else assert.equal(await note.count(), 0);
+    }
+    console.log(`Подбор ${width}px: оба перехода, пустые и частичные ответы OK`);
+  } finally {
+    await page.close();
+  }
+}
+
 try {
+  for (const width of [390, 1440]) await checkPickerHandoff(width);
   await checkWednesdayAvailable();
   await checkHomeBooking();
   for (const javaScriptEnabled of [true, false]) {
