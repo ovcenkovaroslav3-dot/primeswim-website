@@ -1038,6 +1038,59 @@
     }
   }
 
+  /*
+    Канаты «Табло недели» (PlanPreview): пунктир фиолетового и светлого,
+    как разделители дорожек в бассейне. Канат — у каждой дорожки, кроме
+    первой, по её верхнему краю.
+
+    Вытягиваются слева направо один раз, когда дорожка впервые попала в
+    кадр: .is-in на .reveal-draw вешает тот же наблюдатель ScrollReveal. В
+    отличие от .reveal, сама дорожка не прячется никогда — ждёт только
+    канат, и только при data-reveal="on". Без JavaScript и при reduce канат
+    просто натянут. Задержка 70 мс на дорожку даёт лесенку, когда в кадр
+    попадает сразу несколько.
+  */
+  .board-lane + .board-lane::before {
+    content: '';
+    position: absolute;
+    inset-inline: 1rem;
+    top: 0;
+    height: 4px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--color-brand-300) 0 10px,
+      transparent 10px 13px,
+      var(--color-brand-50) 13px 23px,
+      transparent 23px 26px
+    );
+    opacity: 0.55;
+    transform-origin: left center;
+    pointer-events: none;
+  }
+
+  @media (min-width: 48rem) {
+    .board-lane + .board-lane::before {
+      inset-inline: 1.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal='on'] .board-lane + .board-lane::before {
+      transform: scaleX(0);
+    }
+
+    /*
+      Переход только здесь: иначе в момент data-reveal="on" натянутый канат
+      ещё 900 мс видимо сматывался бы к нулю, прежде чем вытянуться.
+    */
+    [data-reveal='on'] .board-lane + .board-lane.is-in::before {
+      transform: none;
+      transition: transform var(--dur-slow) var(--ease-out-soft);
+      transition-delay: calc((var(--lane-i, 1) - 1) * 70ms);
+    }
+  }
+
   /* мягкое свечение под ключевыми элементами */
   .glow-accent {
     box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-lime-400) 30%, transparent),
