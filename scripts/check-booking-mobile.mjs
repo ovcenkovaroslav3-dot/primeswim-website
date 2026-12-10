@@ -143,6 +143,36 @@ async function checkFirstLesson(width) {
   }
 }
 
+async function checkItalicAccents() {
+  const page = await browser.newPage({
+    ...devices['iPhone 13'], viewport: { width: 320, height: 844 }, reducedMotion: 'reduce',
+  });
+  const fontOf = (l) => l.evaluate((el) => ({
+    style: getComputedStyle(el).fontStyle,
+    family: getComputedStyle(el).fontFamily,
+  }));
+  const checkItalic = async (locator) => {
+    const actual = await fontOf(locator);
+    assert.equal(actual.style, 'italic');
+    assert.match(actual.family, /Lora/i);
+  };
+  try {
+    await page.goto(base);
+    await checkItalic(page.getByText('Первый визит в МГИК', { exact: true }));
+    assert.equal((await fontOf(page.locator('#first-lesson-title'))).style, 'normal');
+    assert.equal((await fontOf(page.locator('#first-lesson a[data-goal="cta_booking"]'))).style, 'normal');
+    const reviews = page.locator('#reviews');
+    await reviews.locator('summary').click();
+    await checkItalic(reviews.locator('details blockquote').filter({ hasText: 'Сын научился нырять, плавать за несколько занятий!' }));
+    assert.equal((await fontOf(reviews.locator('blockquote').first())).style, 'normal');
+    await page.goto(base + '/trener/');
+    await checkItalic(page.locator('#trainers').getByText('Сначала уверенность в воде. Потом скорость.', { exact: true }));
+    assert.equal((await fontOf(page.locator('#trainers h1'))).style, 'normal');
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkPoolBooking(javaScriptEnabled) {
   const page = await browser.newPage({
     ...devices['iPhone 13'],
@@ -269,6 +299,7 @@ try {
     await checkPickerHandoff(width);
     await checkTariffAmounts(width);
   }
+  await checkItalicAccents();
   await checkWednesdayAvailable();
   await checkHomeBooking();
   for (const width of [320, 390, 1280]) await checkFirstLesson(width);

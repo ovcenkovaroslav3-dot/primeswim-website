@@ -1,3 +1,4 @@
+import { loraItalic } from '@/lib/accent-font';
 import imageLoader from '@/lib/image-loader';
 import { ArrowLink, ButtonLink } from '../ui';
 
@@ -21,7 +22,7 @@ export function FirstLesson() {
   return (
     <section id="first-lesson" aria-labelledby="first-lesson-title" className="bg-surface px-4 pt-14 sm:px-6 sm:pt-16 md:pt-24 [overflow-wrap:anywhere]">
       <div className="mx-auto w-full max-w-6xl">
-        <p className="text-sm font-medium text-brand-600 italic">Первый визит в МГИК</p>
+        <p className={`text-sm text-brand-600 italic ${loraItalic.className}`}>Первый визит в МГИК</p>
         <h2 id="first-lesson-title" className="mt-3 text-3xl leading-[1.08] font-normal tracking-[-0.02em] text-balance sm:text-4xl">
           Первое занятие: три шага
         </h2>
