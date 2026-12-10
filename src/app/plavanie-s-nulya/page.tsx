@@ -6,6 +6,7 @@ import { Faq } from '@/components/sections/Faq';
 import { FinalCta } from '@/components/sections/FinalCta';
 import { ProgramFirstLesson, ProgramGroups, ProgramIntro } from '@/components/sections/ProgramPage';
 import { beginnersPage as page } from '@/content/program-pages';
+import { loraItalic } from '@/lib/accent-font';
 import { pageMetadata, seo } from '@/content/seo';
 
 export const metadata = pageMetadata(seo.beginners);
@@ -29,7 +30,17 @@ export default function BeginnersPage() {
         />
       </div>
 
-      <ProgramIntro programId={page.programId} h1={page.h1} eyebrow={page.eyebrow} lead={page.lead} />
+      <ProgramIntro
+        programId={page.programId}
+        h1={page.h1}
+        eyebrow={page.eyebrow}
+        lead={page.lead}
+        accent={(
+          <p className={`mt-4 max-w-[42ch] text-lg leading-snug text-brand-600 italic sm:text-xl dark:text-brand-200 ${loraItalic.className}`}>
+            Начинаем с того, чтобы ребёнок освоился в воде.
+          </p>
+        )}
+      />
 
       <Section id="steps" labelledBy="steps-title" className="bg-surface-alt">
         <SectionHeading id="steps-title" eyebrow="Как идут занятия" title={page.stepsTitle} lead={page.stepsLead} />
