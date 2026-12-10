@@ -33,6 +33,8 @@ import { coaches } from '@/content/coaches';
 */
 
 // Цена здесь берётся из действующего тарифа, а не дублируется в тексте.
+const perLessonPrices = prices.filter((price) => price.unit).map((price) => price.amount);
+const fromPrice = perLessonPrices.length ? Math.min(...perLessonPrices) : null;
 const trialPrice = prices.find((price) => price.id === 'trial')?.amount ?? null;
 const coachYears = coaches[0]?.yearsExperience;
 const rub = (amount: number) => `${amount.toLocaleString('ru-RU')} ₽`;
@@ -275,6 +277,12 @@ export function Hero() {
                 Расписание занятий
               </Link>
             </div>
+
+            {fromPrice ? (
+              <p className="mt-3 text-sm leading-snug text-white/80">
+                От {rub(fromPrice)} за занятие в абонементе
+              </p>
+            ) : null}
 
             <div className="reveal mt-5 flex flex-wrap items-stretch gap-3">
               <div className="flex w-fit max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-inset border border-white/20 bg-white/5 px-4 py-3 text-sm leading-relaxed text-white">
