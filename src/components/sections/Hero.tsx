@@ -32,34 +32,7 @@ import { coaches } from '@/content/coaches';
   и содержимое просто видно — экран не пустеет.
 */
 
-/*
-  Обе цены первого экрана, и обе рядом с кнопкой.
-
-  Раньше здесь была одна — минимум абонемента, — и она лежала в полосе
-  фактов. Решение верное по сути: цена пробного выше цены регулярного
-  занятия, и первым же числом на экране завышала представление о школе.
-  Неверным было место. Полоса фактов стоит прямо под кнопкой «Записаться
-  на пробное занятие», и получалось, что число рядом с кнопкой — 850, а
-  пробное, на которое кнопка записывает, стоит 1 100. Формально не ложь:
-  подпись говорила «занятие в абонементе». Но родитель не читает подписи,
-  он читает число возле кнопки.
-
-  Потом обе цены встали серой строкой под кнопками. 8 декабря 2026 их
-  поменяли на крупную тонкую цену пробного прямо над кнопкой и подпись в
-  две строки рядом: «пробное занятие с группой, дальше от … за занятие
-  в абонементе».
-  Крупным стоит ровно то число, за которое кнопка записывает, а цена
-  абонемента названа следом и своим словом. Мелкая серая строка под
-  кнопками читалась сноской, и её пропускали.
-
-  Минимум абонемента считается по тарифам, у которых цена указана за занятие
-  (у пробного единицы нет — это разовый платёж). Так строка не разъедется,
-  если тарифы поменяются или появится новый.
-*/
-const perLessonPrices = prices
-  .filter((price) => price.unit)
-  .map((price) => price.amount);
-const fromPrice = perLessonPrices.length ? Math.min(...perLessonPrices) : null;
+// Цена здесь берётся из действующего тарифа, а не дублируется в тексте.
 const trialPrice = prices.find((price) => price.id === 'trial')?.amount ?? null;
 const coachYears = coaches[0]?.yearsExperience;
 const rub = (amount: number) => `${amount.toLocaleString('ru-RU')} ₽`;
@@ -70,8 +43,7 @@ const rub = (amount: number) => `${amount.toLocaleString('ru-RU')} ₽`;
   отвечают на вопрос, который задают уже после записи, и живут на своей
   странице /bassein/.
 
-  Фактов немного намеренно: цена стоит над кнопкой записи — см.
-  комментарий выше.
+  Цену пробного показываем под кнопкой записи.
 
   26 ноября 2026: стаж («опыт тренера») ушёл из полосы фактов в строку
   тренера рядом с фото — см. coach ниже. Голое «13 лет · опыт тренера» без
@@ -231,7 +203,7 @@ export function Hero() {
               className="reveal text-xs font-medium tracking-[0.14em] text-white/70 sm:tracking-[0.28em] uppercase"
               style={{ ['--reveal-delay' as string]: '80ms' }}
             >
-              {contacts.address.venue} · {contacts.address.district}
+              {contacts.address.city} · {contacts.address.district}
             </p>
 
             {/*
@@ -254,16 +226,14 @@ export function Hero() {
 
               Лайма в заголовке больше нет — 8 декабря 2026. Он был вторым
               после кнопки и спорил с ней за взгляд; теперь лайм на первом
-              экране один — на кнопке записи. Площадка из заголовка
-              переехала в надзаголовок над ним (см. content/site.ts): «от 7
-              лет», «Химки» и «МГИК» на экране остались все.
+              экране один — на кнопке записи. Возраст и название бассейна в заголовке, город и район над ним.
             */}
             <h1
               id="hero-title"
               className="reveal mt-4 font-display sm:mt-5 text-[clamp(2.1rem,6.2vw,4rem)] lg:text-[clamp(2.1rem,5vw,4rem)] xl:text-[clamp(2.1rem,6.2vw,4rem)] leading-[1.04] font-extrabold tracking-[-0.02em] text-balance [overflow-wrap:anywhere] hyphens-auto"
               style={{ ['--reveal-delay' as string]: '160ms' }}
             >
-              {site.hero.title}
+              Плавание для детей от&nbsp;7&nbsp;лет в бассейне МГИК
             </h1>
 
             <p
@@ -273,61 +243,24 @@ export function Hero() {
               {site.hero.offer}
             </p>
 
-            {/*
-              Тренер в первом экране десктопа — 26 ноября 2026.
-
-              Карточка с тренером стоит под кадром бассейна, и на десктопе
-              она оказывалась на 850–960 px от верха — ниже сгиба на любом
-              распространённом экране, от 1280×720 до 1920×1080. Главное
-              отличие школы видели только те, кто прокрутил.
-
-              Поэтому с xl (1280 px) тренер встаёт компактной плашкой в один
-              ряд с «Новым набором» и ничего не сдвигает: кнопки остаются
-              там же, где были. На lg (1024–1279) ряд узкий, плашка ушла бы
-              строкой ниже и вытолкнула кнопки за сгиб на 1024×768 —
-              кнопка записи важнее, поэтому там тренер остаётся в
-              стеклянной карточке, как и на телефоне.
-            */}
-            <div className="reveal mt-5 flex flex-wrap items-stretch gap-3">
-              <div className="flex w-fit max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-inset border border-white/20 bg-white/5 px-4 py-3 text-sm leading-relaxed text-white">
-                <span className="font-semibold">Новый набор</span>
-                <EnrollmentLinks dark />
-              </div>
-              {coach ? (
-                <CoachLink
-                  compact
-                  className="hidden rounded-inset border border-white/20 bg-white/5 py-2 pr-4 pl-2 transition-colors hover:border-white/40 xl:flex"
-                />
-              ) : null}
-            </div>
-
-            {trialPrice && fromPrice ? (
-              <p
-                className="reveal mt-6 flex flex-wrap items-center gap-x-4 gap-y-2"
-                style={{ ['--reveal-delay' as string]: '340ms' }}
-              >
-                <span className="text-[2.25rem] leading-none font-extralight tracking-[-0.02em] tabular-nums text-white sm:text-[2.75rem]">
-                  {rub(trialPrice)}
-                </span>
-                <span className="text-[0.9375rem] leading-snug text-white/80">
-                  пробное занятие с группой,
-                  <br />
-                  дальше от {rub(fromPrice)} за занятие в абонементе
-                </span>
-              </p>
-            ) : null}
-
             <div
-              className="reveal mt-5 flex flex-col gap-3 sm:flex-row sm:items-center"
+              className="reveal mt-5 flex flex-col gap-3 sm:flex-row sm:items-start"
               style={{ ['--reveal-delay' as string]: '380ms' }}
             >
-              <Link
-                href="#booking"
-                data-goal="cta_booking"
-                className="lift glow-accent inline-flex min-h-13 items-center justify-center rounded-control bg-lime-400 px-7 text-center text-base font-semibold text-abyss-950 hover:bg-lime-300"
-              >
-                {site.cta.primary}
-              </Link>
+              <div className="flex min-w-0 flex-col gap-2">
+                <Link
+                  href="#booking"
+                  data-goal="cta_booking"
+                  className="lift glow-accent inline-flex min-h-13 items-center justify-center rounded-control bg-lime-400 px-7 text-center text-base font-semibold text-abyss-950 hover:bg-lime-300"
+                >
+                  Выбрать время пробного
+                </Link>
+                {trialPrice ? (
+                  <p className="text-sm leading-snug text-white/90">
+                    45 минут · {rub(trialPrice)}
+                  </p>
+                ) : null}
+              </div>
               {/*
                 Вторая кнопка ведёт на страницу расписания, а не на якорь
                 главной: разделы разъехались по своим адресам, и «Посмотреть
@@ -343,6 +276,18 @@ export function Hero() {
               </Link>
             </div>
 
+            <div className="reveal mt-5 flex flex-wrap items-stretch gap-3">
+              <div className="flex w-fit max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-inset border border-white/20 bg-white/5 px-4 py-3 text-sm leading-relaxed text-white">
+                <span className="font-semibold">Новый набор</span>
+                <EnrollmentLinks dark />
+              </div>
+              {coach ? (
+                <CoachLink
+                  compact
+                  className="hidden rounded-inset border border-white/20 bg-white/5 py-2 pr-4 pl-2 transition-colors hover:border-white/40 xl:flex"
+                />
+              ) : null}
+            </div>
           </div>
 
           {/* Запас над кадром нужен выступающей за его край косатке. */}
