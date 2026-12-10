@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 import { ProgramBookButton } from '../ProgramBookButton';
 import { ArrowLink, Section, SectionHeading } from '../ui';
@@ -23,15 +24,18 @@ export function ProgramIntro({
   h1,
   eyebrow,
   lead,
+  accent,
 }: {
   programId: string;
   h1: string;
   eyebrow: string;
   lead: readonly string[];
+  accent?: ReactNode;
 }) {
   return (
     <Section id="program-intro" labelledBy="program-intro-title" className="bg-surface !pt-2 md:!pt-6">
       <SectionHeading as="h1" id="program-intro-title" eyebrow={eyebrow} title={h1} />
+      {accent}
       <div className="mt-6 max-w-[62ch] space-y-4 text-base leading-relaxed text-ink-soft">
         {lead.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
