@@ -1,3 +1,4 @@
+import { loraItalic } from '@/lib/accent-font';
 import { ArrowLink, ButtonLink, Section, SectionHeading } from '../ui';
 import { reviews, reviewsSource, type Review } from '@/content/reviews';
 
@@ -10,6 +11,7 @@ export function Reviews({
   lead = 'Фрагменты настоящих отзывов на Яндекс Картах. Полные тексты можно прочитать в карточке школы.',
   tone = 'surface',
   showCta = true,
+  accentReviewId,
 }: {
   limit?: number;
   /** Показать только отзывы с этими id, в порядке списка reviews */
@@ -21,6 +23,7 @@ export function Reviews({
   tone?: 'surface' | 'alt';
   /** Блок «Начните со знакомства». Там, где ниже и так форма записи, он лишний. */
   showCta?: boolean;
+  accentReviewId?: string;
 } = {}) {
   const pool = ids ? reviews.filter((review) => ids.includes(review.id)) : reviews;
   const shown = limit ? pool.slice(0, limit) : pool;
@@ -45,9 +48,9 @@ export function Reviews({
       </div>
 
       <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {shown.slice(0, 2).map((review, i) => <ReviewCard key={review.id} review={review} index={i} alt={tone === 'alt'} />)}
+        {shown.slice(0, 2).map((review, i) => <ReviewCard key={review.id} review={review} accent={review.id === accentReviewId} index={i} alt={tone === 'alt'} />)}
         {shown.slice(2).map((review, i) => (
-          <ReviewCard key={review.id} review={review} index={i + 2} alt={tone === 'alt'} className="hidden md:flex" />
+          <ReviewCard key={review.id} review={review} accent={review.id === accentReviewId} index={i + 2} alt={tone === 'alt'} className="hidden md:flex" />
         ))}
       </ul>
       {shown.length > 2 ? (
@@ -57,7 +60,7 @@ export function Reviews({
             <span className="hidden group-open:inline">Свернуть отзывы</span>
           </summary>
           <ul className="mt-4 grid gap-4">
-            {shown.slice(2).map((review, i) => <ReviewCard key={review.id} review={review} index={i + 2} alt={tone === 'alt'} />)}
+            {shown.slice(2).map((review, i) => <ReviewCard key={review.id} review={review} accent={review.id === accentReviewId} index={i + 2} alt={tone === 'alt'} />)}
           </ul>
         </details>
       ) : null}
@@ -79,13 +82,13 @@ export function Reviews({
   );
 }
 
-function ReviewCard({ review, index, alt = false, className = '' }: { review: Review; index: number; alt?: boolean; className?: string }) {
+function ReviewCard({ review, index, alt = false, accent = false, className = '' }: { review: Review; index: number; alt?: boolean; accent?: boolean; className?: string }) {
   return (
     <li
       className={`relative flex min-w-0 flex-col rounded-card p-7 sm:p-8 ${index === 0 ? 'bg-abyss-900 text-white' : `border border-hairline ${alt ? 'bg-surface' : 'bg-surface-alt'} text-ink`} ${className}`}
     >
       <span aria-hidden="true" className={`mb-3 text-5xl leading-none ${index === 0 ? 'text-lime-300' : 'text-brand-600 dark:text-brand-200'}`}>“</span>
-      <blockquote cite={reviewsSource.href} className={`flex-1 text-base leading-relaxed ${index === 0 ? 'text-white' : 'text-ink-soft'}`}>
+      <blockquote cite={reviewsSource.href} className={`flex-1 text-base leading-relaxed ${index === 0 ? 'text-white' : 'text-ink-soft'} ${accent ? `italic ${loraItalic.className}` : ''}`}>
         {review.text}
       </blockquote>
       <footer className={`mt-7 flex items-center gap-3 border-t pt-5 ${index === 0 ? 'border-white/20' : 'border-hairline'}`}>

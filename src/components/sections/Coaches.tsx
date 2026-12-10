@@ -1,3 +1,4 @@
+import { loraItalic } from '@/lib/accent-font';
 import { CoachPortrait } from "../CoachPortrait";
 import { sectionTitleClass } from "../ui";
 import { coaches } from "@/content/coaches";
@@ -16,7 +17,10 @@ import { coaches } from "@/content/coaches";
   Раскладка рассчитана на одного тренера и на нескольких: при добавлении
   второго карточки просто встанут друг под другом.
 */
-export function Coaches({ headingAs = 'h2' }: { headingAs?: 'h1' | 'h2' } = {}) {
+export function Coaches({ headingAs = 'h2', motto }: {
+  headingAs?: 'h1' | 'h2';
+  motto?: { coachId: string; text: string };
+} = {}) {
   const Heading = headingAs;
   // имя тренера на своей странице идёт сразу за h1 — без промежуточного h2 это был бы пропуск уровня
   const CoachName = headingAs === 'h1' ? 'h2' : 'h3';
@@ -82,6 +86,11 @@ export function Coaches({ headingAs = 'h2' }: { headingAs?: 'h1' | 'h2' } = {}) 
                 <CoachName className="mt-8 text-2xl font-light sm:text-3xl">
                   {coach.name}
                 </CoachName>
+                {motto?.coachId === coach.id ? (
+                  <blockquote className={`mt-4 max-w-[27ch] border-s-2 border-brand-200/70 ps-3 text-xl leading-snug text-white italic sm:text-2xl ${loraItalic.className}`}>
+                    {motto.text}
+                  </blockquote>
+                ) : null}
                 <p className="mt-2 text-white/70">{coach.role}</p>
                 {/* образование — рядом с ролью и стажем: это один блок сведений
                     о тренере, которые школа обязана показать (ч. 5 ст. 32 ФЗ-273) */}

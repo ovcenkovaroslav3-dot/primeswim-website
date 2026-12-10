@@ -68,7 +68,7 @@ export default function HomePage() {
       <PlanPreview />
       <CoachPreview />
       <GalleryPreview />
-      <Reviews />
+      <Reviews accentReviewId="yandex-valentina-l" />
       <PoolPreview />
       <FirstLesson />
       {/*

@@ -44,7 +44,10 @@ export default function CoachPage() {
         />
       </div>
 
-      <Coaches headingAs="h1" />
+      <Coaches
+        headingAs="h1"
+        motto={{ coachId: 'ovchenkov-yaroslav', text: 'Сначала уверенность в воде. Потом скорость.' }}
+      />
       <CoachMethod />
       <Strokes />
 
