@@ -80,7 +80,17 @@ async function checkHomeBooking() {
   });
   try {
     await page.goto(base);
-    await page.getByRole('link', { name: 'Записаться на пробное занятие', exact: true }).first().click();
+    const hero = page.getByRole('region', { name: 'Плавание для детей от 7 лет в бассейне МГИК' });
+    assert.match(await hero.innerText(), /Химки/);
+    const link = hero.getByRole('link', { name: 'Выбрать время пробного', exact: true });
+    const fee = hero.getByText(/45 минут · 1\s+100 ₽/u);
+    assert.equal(await link.getAttribute('href'), '#booking');
+    assert.equal(await link.getAttribute('data-goal'), 'cta_booking');
+    const buttonBox = await link.boundingBox();
+    const feeBox = await fee.boundingBox();
+    assert.ok(buttonBox && feeBox && feeBox.y >= buttonBox.y + buttonBox.height, 'Цена видна под кнопкой');
+    assert.ok(feeBox.y + feeBox.height <= 844, 'Цена остаётся на первом экране iPhone 13');
+    await link.click();
     await page.getByRole('dialog', { name: 'Использование cookie' }).waitFor();
     await page.waitForFunction(() => ['name', 'phone'].every((name) => {
       const input = document.querySelector(`form input[name="${name}"]`);
