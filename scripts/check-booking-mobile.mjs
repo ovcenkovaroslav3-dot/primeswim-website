@@ -106,6 +106,43 @@ async function checkHomeBooking() {
   }
 }
 
+async function checkFirstLesson(width) {
+  const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
+  try {
+    await page.goto(base);
+    const section = page.getByRole('region', { name: 'Первое занятие: три шага' });
+    const heading = section.getByRole('heading', { level: 2 });
+    await heading.waitFor();
+    assert.equal(await section.getByRole('listitem').count(), 3);
+    assert.match(await section.innerText(), /Пробное оплачивается отдельно и не входит в абонемент/);
+    assert.match(await section.innerText(), /На пробное справка не обязательна/);
+    assert.ok(await section.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return [...el.querySelectorAll('h2, h3, p, a')].every((item) => {
+        const range = document.createRange();
+        range.selectNodeContents(item);
+        return [...range.getClientRects()].every((line) => line.left >= box.left - 1 && line.right <= box.right + 1);
+      });
+    }), `Текст блока помещается по ширине ${width}px`);
+
+    const booking = section.getByRole('link', { name: 'Записаться на пробное', exact: true });
+    assert.equal(await booking.getAttribute('href'), '#booking');
+    assert.equal(await booking.getAttribute('data-goal'), 'cta_booking');
+    await booking.click();
+    await page.waitForURL('**/#booking');
+    await page.locator('#booking form').waitFor({ state: 'visible' });
+
+    const checklist = section.getByRole('link', { name: /Чек-лист первого занятия/ });
+    assert.equal(await checklist.getAttribute('href'), '/blog/pervoe-zanyatie-po-plavaniyu-cheklist/');
+    await checklist.click();
+    await page.waitForURL('**/blog/pervoe-zanyatie-po-plavaniyu-cheklist/');
+    await page.getByRole('heading', { level: 1 }).waitFor();
+    console.log(`Первое занятие ${width}px: три шага, условия и обе ссылки OK`);
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkPoolBooking(javaScriptEnabled) {
   const page = await browser.newPage({
     ...devices['iPhone 13'],
@@ -234,6 +271,7 @@ try {
   }
   await checkWednesdayAvailable();
   await checkHomeBooking();
+  for (const width of [320, 390, 1280]) await checkFirstLesson(width);
   for (const javaScriptEnabled of [true, false]) {
     await checkPoolBooking(javaScriptEnabled);
     console.log('/bassein/: переход к форме', javaScriptEnabled ? 'с JavaScript' : 'без JavaScript', 'OK');
