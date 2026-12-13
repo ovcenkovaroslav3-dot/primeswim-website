@@ -128,6 +128,8 @@ export function LeadForm() {
   const wishesRef = useRef<HTMLDetailsElement>(null);
   const pendingErrorFocus = useRef<string | null>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
+  const slotRef = useRef<HTMLSelectElement>(null);
+  const focusSlot = useRef(false);
   /** Растёт при каждом применении выбора из адреса; 0 — выбора из адреса не было. */
   const [summaryFocusTick, setSummaryFocusTick] = useState(0);
 
@@ -152,7 +154,10 @@ export function LeadForm() {
       if (prefill.note !== undefined) setNote(prefill.note);
       if (prefill.tariff !== undefined && prices.some((price) => price.id === prefill.tariff)) setTariff(prefill.tariff);
       // Переход по якорю: после подстановки читаем сводку, см. эффект ниже.
-      if (fromHash) setSummaryFocusTick((tick) => tick + 1);
+      if (fromHash) {
+        focusSlot.current = prefill.slot !== undefined;
+        setSummaryFocusTick((tick) => tick + 1);
+      }
       setErrors({});
       setStatus((current) => (current === 'failed' ? 'idle' : current));
     };
@@ -263,12 +268,13 @@ export function LeadForm() {
   /*
     Выбор из адреса применяется молча: человек нажал на время или тариф и
     оказался у формы, а скринридер не знает, что в ней уже заполнено. Фокус
-    на сводку заставит её прочитать. На первой загрузке без такого выбора
+    на поле времени или сводку озвучит выбор. При загрузке без выбора
     (tick = 0) фокус не трогаем.
   */
   useEffect(() => {
     if (summaryFocusTick === 0) return;
-    summaryRef.current?.focus();
+    const target = focusSlot.current ? slotRef : summaryRef;
+    target.current?.focus();
   }, [summaryFocusTick]);
 
   const focusErrors = (found: LeadErrors) => {
@@ -462,6 +468,71 @@ export function LeadForm() {
             или <a className="link-draw underline-offset-4" href={contacts.social.telegramBooking}>написать в Telegram</a>.
           </p>
         ) : null}
+        {(selectedTariff || note || values.program) ? (
+          <div
+            ref={summaryRef}
+            tabIndex={-1}
+            role="group"
+            aria-labelledby="lead-summary-title"
+            className="scroll-mt-24 rounded-inset border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-ink dark:border-brand-700 dark:bg-brand-900/40"
+          >
+            <p id="lead-summary-title" className="text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">Ваш выбор</p>
+            <ul role="status" className="mt-1">
+              {selectedTariff && trial && selectedTariff.id !== trial.id ? (
+                <li className="mt-2">Пробное занятие — {rub(trial.amount)}. Оплачивается отдельно.</li>
+              ) : null}
+              {selectedTariff ? (
+                <SummaryRow
+                  text={selectedTariff.id === 'trial'
+                    ? `Пробное занятие — ${rub(selectedTariff.amount)}.`
+                    : `После пробного: ${selectedTariff.title} — ${rub(selectedTariff.amount)} за занятие в абонементе.`}
+                  change="Изменить тариф"
+                  onChange={() => editWish('lead-tariff')}
+                />
+              ) : null}
+              {values.program ? <SummaryRow text={`Направление: ${selectedProgram?.label}`} change="Изменить программу" onChange={() => editWish('lead-program')} /> : null}
+              {note ? <SummaryRow text="Ответы подбора сохранены." change="Изменить ответы подбора" onChange={() => editWish('lead-note')} /> : null}
+            </ul>
+          </div>
+        ) : null}
+
+        {/*
+          Удобное время. Необязательное: «подберите сами» — честный ответ
+          для того, кто ещё не знает. Список строится из того же расписания,
+          что и страница /raspisanie/, поэтому разойтись с ним не может.
+          Наличие мест здесь не обещается — его подтверждает администратор.
+        */}
+        <div>
+          <label htmlFor="lead-slot" className={labelClass}>
+            Удобное время
+          </label>
+          <select
+            ref={slotRef}
+            id="lead-slot"
+            name="slot"
+            disabled={sending}
+            value={slot}
+            onChange={(e) => {
+              markStarted();
+              setSlot(e.target.value);
+              updateFragment(e.target.value ? slotFragment(e.target.value) : '');
+            }}
+            aria-describedby="lead-slot-hint"
+            className={`${fieldClass} scroll-mt-24 ${selectedSlot ? 'border-brand-500' : 'border-hairline'}`}
+          >
+            <option value="">Пусть подберёт администратор</option>
+            {slotOptions.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+          <p id="lead-slot-hint" className="mt-2 text-sm text-ink-muted">
+            {trial && !selectedTariff ? <span className="whitespace-nowrap">45 минут · {rub(trial.amount)}. </span> : null}
+            Время и место в группе подтвердит администратор.
+          </p>
+        </div>
+
         <div>
           <label htmlFor="lead-name" className={labelClass}>
             Имя <span className="text-red-600 dark:text-red-300">*</span>
@@ -520,34 +591,6 @@ export function LeadForm() {
           )}
         </div>
 
-        {(selectedSlot || selectedTariff || note || values.program) ? (
-          <div
-            ref={summaryRef}
-            tabIndex={-1}
-            role="group"
-            aria-labelledby="lead-summary-title"
-            className="scroll-mt-24 rounded-inset border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-ink dark:border-brand-700 dark:bg-brand-900/40"
-          >
-            <p id="lead-summary-title" className="text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">Ваш выбор</p>
-            <ul role="status" className="mt-1">
-              {selectedSlot ? <SummaryRow text={`Время: ${selectedSlot.label}`} change="Изменить время" onChange={() => editWish('lead-slot')} /> : null}
-              {selectedTariff && trial && selectedTariff.id !== trial.id ? (
-                <li className="mt-2">Пробное занятие — {rub(trial.amount)}. Оплачивается отдельно.</li>
-              ) : null}
-              {selectedTariff ? (
-                <SummaryRow
-                  text={selectedTariff.id === 'trial'
-                    ? `Пробное занятие — ${rub(selectedTariff.amount)}.`
-                    : `После пробного: ${selectedTariff.title} — ${rub(selectedTariff.amount)} за занятие в абонементе.`}
-                  change="Изменить тариф"
-                  onChange={() => editWish('lead-tariff')}
-                />
-              ) : null}
-              {values.program ? <SummaryRow text={`Направление: ${selectedProgram?.label}`} change="Изменить программу" onChange={() => editWish('lead-program')} /> : null}
-              {note ? <SummaryRow text="Ответы подбора сохранены." change="Изменить ответы подбора" onChange={() => editWish('lead-note')} /> : null}
-            </ul>
-          </div>
-        ) : null}
         {remaining < 0 ? (
           <p role="alert" className="text-sm text-red-700 dark:text-red-300">
             Из-за выбранных пожеланий комментарий нужно сократить на {-remaining} символов.{' '}
@@ -596,7 +639,7 @@ export function LeadForm() {
               <path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </summary>
-          <p className="text-sm text-ink-muted">Направление, время и комментарий — необязательно</p>
+          <p className="text-sm text-ink-muted">Направление, тариф и комментарий — необязательно</p>
           <div className="grid gap-5 pt-4 pb-5">
             <div>
               <label htmlFor="lead-program" className={labelClass}>
@@ -624,41 +667,6 @@ export function LeadForm() {
               {errors.program ? (
                 <p id="lead-program-error" className="mt-2 text-sm text-red-700 dark:text-red-300">{errors.program}</p>
               ) : null}
-            </div>
-
-            {/*
-              Удобное время. Необязательное: «подберите сами» — честный ответ
-              для того, кто ещё не знает. Список строится из того же расписания,
-              что и страница /raspisanie/, поэтому разойтись с ним не может.
-              Наличие мест здесь не обещается — его подтверждает администратор.
-            */}
-            <div>
-              <label htmlFor="lead-slot" className={labelClass}>
-                Удобное время
-              </label>
-              <select
-                id="lead-slot"
-                name="slot"
-                disabled={sending}
-                value={slot}
-                onChange={(e) => {
-                  markStarted();
-                  setSlot(e.target.value);
-                  updateFragment(e.target.value ? slotFragment(e.target.value) : '');
-                }}
-                aria-describedby="lead-slot-hint"
-                className={`${fieldClass} border-hairline`}
-              >
-                <option value="">Пусть подберёт администратор</option>
-                {slotOptions.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-              <p id="lead-slot-hint" className="mt-2 text-sm text-ink-muted">
-                Свободное место в группе подтвердит администратор.
-              </p>
             </div>
 
             <div>
