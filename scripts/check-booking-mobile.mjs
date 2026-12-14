@@ -57,18 +57,69 @@ async function checkChoice(path, slow) {
     release?.();
     await page.waitForFunction(() => !document.querySelector('form fieldset')?.disabled);
     const form = page.locator('#booking form');
-    const changeName = isSchedule ? 'Изменить время' : 'Изменить тариф';
+    if (isSchedule) {
+      const slot = form.getByLabel('Удобное время', { exact: true });
+      await page.waitForFunction(() => document.querySelector('#lead-slot')?.value);
+      assert.ok(await slot.isVisible(), 'Выбранное время видно без дополнительного клика');
+      assert.equal(await slot.locator('option:checked').innerText(), expected);
+      assert.equal(await form.locator('details').evaluate((el) => el.open), false);
+      await checkContactOrder(page);
+      return;
+    }
+    const changeName = 'Изменить тариф';
     assert.ok(expected, 'У выбранного варианта есть подпись');
     await form.getByRole('button', { name: changeName, exact: true }).waitFor();
     assert.ok((await form.innerText()).includes(expected), 'Видимая сводка сохраняет первый выбор');
     assert.equal(await form.locator('details').evaluate((el) => el.open), false);
     await form.getByRole('button', { name: changeName, exact: true }).click();
-    const field = isSchedule ? form.getByLabel('Удобное время', { exact: true }) : form.getByLabel('Тариф', { exact: true });
+    const field = form.getByLabel('Тариф', { exact: true });
     assert.equal((await field.locator('option:checked').innerText()).trim(), expected);
     assert.ok(await field.evaluate((el) => el === document.activeElement), 'Клавиатура попадает в редактор выбора');
   } finally {
     release?.();
     await context.close();
+  }
+}
+
+async function checkContactOrder(page) {
+  await page.waitForFunction(() => document.activeElement?.id === 'lead-slot', null, { timeout: 4000 });
+  for (const id of ['lead-name', 'lead-phone', 'lead-age']) {
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.id), id, 'После времени не пропускаем контакты');
+  }
+}
+
+async function checkWeekendBooking(width) {
+  const page = await browser.newPage({
+    ...(width === 390 ? devices['iPhone 13'] : {}),
+    viewport: { width, height: 844 }, reducedMotion: 'reduce',
+  });
+  try {
+    const path = '/blog/plavanie-po-vyhodnym-v-levoberezhnom/';
+    for (const [value, label] of [['sat-11:00', 'Суббота, 11:00'], ['sun-11:45', 'Воскресенье, 11:45']]) {
+      await page.goto(base + path);
+      const href = '/raspisanie/#booking-slot-' + value.replace(':', '-');
+      const link = page.locator(`article a[href="${href}"]`);
+      assert.equal(await link.count(), 1, 'Прямая ссылка из статьи: ' + label);
+      assert.equal(await link.innerText(), label);
+      await link.click();
+      await page.waitForURL(base + href);
+      const slot = page.locator('#lead-slot');
+      for (const reload of [false, true]) {
+        if (reload) await page.reload();
+        await page.waitForFunction((v) => document.querySelector('#lead-slot')?.value === v, value);
+        assert.ok(await slot.isVisible());
+        assert.equal(await slot.locator('option:checked').innerText(), label);
+        assert.match(await page.locator('#lead-slot-hint').innerText(), /45 минут · 1\s+100 ₽[\s\S]*подтвердит администратор/);
+        await checkContactOrder(page);
+      }
+      await slot.selectOption('');
+      assert.equal(new URL(page.url()).hash, '#booking');
+      assert.equal(await slot.inputValue(), '');
+    }
+    console.log(`Статья о выходных ${width}px: оба времени, обновление, Tab и сброс OK`);
+  } finally {
+    await page.close();
   }
 }
 
@@ -92,8 +143,13 @@ async function checkHomeBooking() {
     assert.ok(feeBox.y + feeBox.height <= 844, 'Цена остаётся на первом экране iPhone 13');
     await link.click();
     await page.getByRole('dialog', { name: 'Использование cookie' }).waitFor();
-    await page.waitForFunction(() => ['name', 'phone'].every((name) => {
-      const input = document.querySelector(`form input[name="${name}"]`);
+    const slot = page.locator('#booking select[name="slot"]');
+    assert.ok(await slot.isVisible(), 'Кнопка выбора времени не должна вести к свёрнутому полю');
+    assert.equal(await slot.inputValue(), '');
+    assert.equal(await slot.locator('option:checked').innerText(), 'Пусть подберёт администратор');
+    assert.equal(await slot.evaluate((el) => el.required), false);
+    await page.waitForFunction(() => ['slot', 'name', 'phone'].every((name) => {
+      const input = document.querySelector(`form [name="${name}"]`);
       if (!input || input.matches(':disabled')) return false;
       const rect = input.getBoundingClientRect();
       const x = rect.left + rect.width / 2;
@@ -210,7 +266,7 @@ async function checkWednesdayAvailable() {
       assert.equal(await time.locator('option[value="fri-19:45"]').count(), 1, path);
       assert.equal(await time.inputValue(), 'wed-19:45', 'Ссылка выбирает среду');
       const intro = page.locator('#booking').getByText(
-        'Пробное плавание для детей от 7 лет в бассейне МГИК, Химки, Левобережный. 45 минут в группе с тренером, 1 100 ₽. Подберём группу по возрасту и уровню ребёнка.',
+        'Пробное плавание для детей от 7 лет в бассейне МГИК, Химки, Левобережный. Подберём группу по возрасту и уровню ребёнка.',
         { exact: true },
       );
       assert.equal(await intro.count(), path === '/' ? 1 : 0, path);
@@ -296,6 +352,7 @@ async function checkTariffAmounts(width) {
 
 try {
   for (const width of [390, 1440]) {
+    await checkWeekendBooking(width);
     await checkPickerHandoff(width);
     await checkTariffAmounts(width);
   }

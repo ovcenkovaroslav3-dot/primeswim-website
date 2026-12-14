@@ -1,10 +1,11 @@
 import type { BlogArticle } from '../blog.ts';
 import { prices } from '../prices.ts';
-import { schedule } from '../schedule.ts';
+import { slotOptions } from '../schedule.ts';
+import { slotFragment } from '../../lib/booking.ts';
 
-const weekend = schedule
-  .filter((slot) => slot.id === 'sat' || slot.id === 'sun')
-  .flatMap((slot) => slot.times.map((time) => `${slot.day.toLowerCase()} в ${time}`));
+const weekend = slotOptions
+  .filter((slot) => slot.weekend)
+  .map((slot) => `[${slot.label}](/raspisanie/#${slotFragment(slot.value)})`);
 
 const trial = prices.find((price) => price.id === 'trial');
 const trialPrice = trial
@@ -18,13 +19,13 @@ export const article: BlogArticle = {
   description:
     'Детское плавание от 7 лет в бассейне МГИК, Левобережный. Занятия по субботам и воскресеньям. Расписание, стоимость и запись на пробное.',
   datePublished: '2026-12-06',
-  dateModified: '2026-12-06',
+  dateModified: '2026-12-14',
   lead: 'Если в будни после школы не получается возить ребёнка в бассейн, можно начать с выходных. В PRIME SWIM занимаются дети от 7 лет: и те, кто только знакомится с водой, и те, кто уже плавает и хочет улучшить технику.',
   blocks: [
     { type: 'h2', text: 'Когда и где' },
     {
       type: 'p',
-      text: `${weekend.length ? `В [расписании](/raspisanie/) указаны ${new Intl.ListFormat('ru-RU').format(weekend)}.` : 'Уточните актуальные дни в [расписании](/raspisanie/).'} Занятия проходят в бассейне МГИК: Химки, Левобережный, ул. Библиотечная, 7. Перед визитом посмотрите [как пройти в бассейн](/bassein/).`,
+      text: `${weekend.length ? `Выберите удобное время для заявки: ${new Intl.ListFormat('ru-RU', { type: 'disjunction' }).format(weekend)}. Наличие мест подтвердит администратор.` : 'Уточните актуальные дни в [расписании](/raspisanie/).'} Занятия проходят в бассейне МГИК: Химки, Левобережный, ул. Библиотечная, 7. Перед визитом посмотрите [как пройти в бассейн](/bassein/).`,
     },
     { type: 'h2', text: 'Что будет на пробном' },
     {
@@ -38,7 +39,7 @@ export const article: BlogArticle = {
     },
     {
       type: 'p',
-      text: '[Выбрать время и записаться на пробное](/raspisanie/#booking)',
+      text: '[Выбрать другое время или попросить администратора подобрать группу](/raspisanie/#booking)',
     },
   ],
   faq: [
