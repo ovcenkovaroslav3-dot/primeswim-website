@@ -4,8 +4,8 @@ import { galleryGridImages } from '@/content/media';
 
 const stories = [
   { name: 'mgik-warmup-close.jpg', caption: 'Разминка перед тренировкой', position: 'object-[center_25%]' },
-  { name: 'mgik-kids-at-edge-kickboards.jpg', caption: 'Упражнения у бортика', position: 'object-[center_65%]' },
-  { name: 'mgik-lanes-swimmers-edge.jpg', caption: 'Плавание по дорожкам', position: 'object-[center_70%]' },
+  { name: 'mgik-coach-explains-at-edge-december.jpg', caption: 'Тренер объясняет упражнение у бортика', position: 'object-[center_60%]' },
+  { name: 'mgik-swim-stroke-december.jpg', caption: 'Плавание по дорожкам', position: 'object-[center_43%]' },
 ];
 
 export function GalleryPreview() {

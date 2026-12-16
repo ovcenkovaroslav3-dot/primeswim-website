@@ -13,6 +13,39 @@
   },
   "items": [
     {
+      "file": "gallery/mgik-coach-explains-at-edge-december.jpg",
+      "sourceOrigin": "owner-chat",
+      "sourceFile": "IMG_5923.webp",
+      "newPlacement": "Галерея и блок «Тренировки в бассейне» на главной",
+      "resolution": "720x960",
+      "format": "jpg",
+      "alt": "Тренер PRIME SWIM объясняет упражнение группе у бортика бассейна МГИК",
+      "status": "approved",
+      "comment": "Цветокоррекция реальной фотографии, без перерисовки. Владелец подтвердил наличие согласий на публикацию на сайте 16.12.2026. Веб-копия без метаданных."
+    },
+    {
+      "file": "gallery/mgik-coach-by-lane-december.jpg",
+      "sourceOrigin": "owner-chat",
+      "sourceFile": "IMG_5910.webp",
+      "newPlacement": "Галерея тренировок в МГИК",
+      "resolution": "720x960",
+      "format": "jpg",
+      "alt": "Тренер PRIME SWIM показывает движение рукой с бортика бассейна МГИК",
+      "status": "approved",
+      "comment": "Цветокоррекция исходной фотографии. Опубликована только веб-копия без метаданных и узнаваемых лиц детей."
+    },
+    {
+      "file": "gallery/mgik-swim-stroke-december.jpg",
+      "sourceOrigin": "owner-chat",
+      "sourceFile": "IMG_5917.webp",
+      "newPlacement": "Галерея и блок «Тренировки в бассейне» на главной",
+      "resolution": "720x960",
+      "format": "jpg",
+      "alt": "Пловец делает гребок на дорожке бассейна МГИК, тренер наблюдает с бортика",
+      "status": "approved",
+      "comment": "Цветокоррекция исходной фотографии. Опубликована только веб-копия без метаданных и узнаваемых лиц детей."
+    },
+    {
       "file": "brand/prime-swim-logo.jpg",
       "sourceOrigin": "disk",
       "sourceFile": "photo_2026-08-11_13-17-32.jpg",

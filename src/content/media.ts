@@ -103,6 +103,24 @@ export const galleryImages: MediaItem[] = [
     Метаданные (EXIF, GPS, XMP) из файлов вырезаны.
   */
   {
+    src: '/media/gallery/mgik-coach-explains-at-edge-december.jpg',
+    alt: 'Тренер PRIME SWIM объясняет упражнение группе у бортика бассейна МГИК',
+    width: 720,
+    height: 960,
+  },
+  {
+    src: '/media/gallery/mgik-coach-by-lane-december.jpg',
+    alt: 'Тренер PRIME SWIM показывает движение рукой с бортика бассейна МГИК',
+    width: 720,
+    height: 960,
+  },
+  {
+    src: '/media/gallery/mgik-swim-stroke-december.jpg',
+    alt: 'Пловец делает гребок на дорожке бассейна МГИК, тренер наблюдает с бортика',
+    width: 720,
+    height: 960,
+  },
+  {
     src: '/media/gallery/mgik-warmup-close.jpg',
     alt: 'Дети в шапочках и очках поднимают руки на разминке у шкафчиков в бассейне МГИК перед тренировкой PRIME SWIM',
     width: 1125,
