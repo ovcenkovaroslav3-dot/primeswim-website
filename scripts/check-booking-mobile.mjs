@@ -367,7 +367,7 @@ async function checkCompetitionsNavigation(width) {
       assert.ok(await dialog.getByRole('link', { name: 'Записаться на пробное занятие' }).isVisible());
     } else {
       assert.equal(await trigger.isVisible(), false);
-      const logo = header.getByRole('link', { name: /PRIMESWIM/ });
+      const logo = header.locator('a[href="/"]').first();
       const booking = header.getByRole('link', { name: 'Записаться', exact: true });
       const [logoBox, bookingBox] = await Promise.all([logo.boundingBox(), booking.boundingBox()]);
       assert.ok(logoBox && bookingBox && bookingBox.y < logoBox.y + logoBox.height,
@@ -383,6 +383,15 @@ async function checkCompetitionsNavigation(width) {
     await page.getByRole('heading', { level: 1, name: /Соревнования/i }).waitFor();
     await dialog.waitFor({ state: 'hidden' });
     await page.waitForFunction(() => document.body.style.overflow !== 'hidden');
+    if (width === 1024) {
+      await trigger.click();
+      await dialog.waitFor();
+      await page.setViewportSize({ width: 1280, height: 844 });
+      await dialog.waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => document.body.style.overflow !== 'hidden');
+      await page.setViewportSize({ width: 1024, height: 844 });
+      assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+    }
     console.log('Соревнования: переход из главного меню', width, 'OK');
   } finally {
     await page.close();
