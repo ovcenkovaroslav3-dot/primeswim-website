@@ -1,6 +1,7 @@
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { BlogTeaser } from '@/components/sections/BlogTeaser';
 import { FinalCta } from '@/components/sections/FinalCta';
+import { CompetitionRodinaAlbum } from '@/components/sections/CompetitionRodinaAlbum';
 import { Competitions } from '@/components/sections/Competitions';
 import { pageMetadata, seo } from '@/content/seo';
 
@@ -22,6 +23,8 @@ export default function CompetitionsPage() {
       </div>
 
       <Competitions headingAs="h1" />
+
+      <CompetitionRodinaAlbum />
 
       <BlogTeaser
         title="О разрядах и первых стартах"
