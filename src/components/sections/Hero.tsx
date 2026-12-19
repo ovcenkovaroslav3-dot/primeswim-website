@@ -3,11 +3,19 @@ import Link from 'next/link';
 
 import { Picture } from '../Picture';
 import { MascotOrca } from '../MascotOrca';
-import imageLoader from '@/lib/image-loader';
 import styles from './Hero.module.css';
 import { contacts } from '@/content/contacts';
 import { prices } from '@/content/prices';
 import { coaches } from '@/content/coaches';
+import type { CSSProperties } from 'react';
+
+// Координаты в процентах, диаметр в px, период и фаза в секундах.
+const bubbles = [
+  [4, 7, 11, 3], [7, 15, 14, 7], [9, 5, 12, 6], [16, 9, 10, 4],
+  [32, 5, 13, 9], [37, 12, 15, 3], [41, 6, 11, 2], [54, 8, 14, 6],
+  [69, 6, 12, 8], [76, 13, 11, 7], [80, 5, 10, 6], [86, 19, 16, 5],
+  [89, 8, 13, 4], [94, 11, 12, 9], [97, 5, 9, 3],
+];
 
 // Цена здесь берётся из действующего тарифа, а не дублируется в тексте.
 const perLessonPrices = prices.filter((price) => price.unit).map((price) => price.amount);
@@ -24,10 +32,18 @@ const coachShortName =
     : (coach?.name ?? '');
 
 export function Hero() {
-  const background = imageLoader({ src: '/media/mascot/deep-ocean.webp' });
   return (
-    <section aria-labelledby="hero-title" className={`on-dark text-white ${styles.ocean}`}
-      style={{ backgroundImage: `url("${background}")` }}>
+    <section aria-labelledby="hero-title" className={`on-dark text-white ${styles.ocean}`}>
+      <div aria-hidden="true" className={styles.water}>
+        {bubbles.map(([left, size, duration, phase]) => (
+          <span key={left} style={{
+            left: `${left}%`,
+            '--size': `${size}px`,
+            animationDuration: `${duration}s`,
+            animationDelay: `-${phase}s`,
+          } as CSSProperties} />
+        ))}
+      </div>
       <div className={styles.scene}>
         <div className={styles.art} aria-hidden="true">
           <MascotOrca />

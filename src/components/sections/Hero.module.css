@@ -1,5 +1,5 @@
 .ocean {
-  background: var(--color-abyss-950) center / 100% 100% no-repeat;
+  background: var(--color-abyss-950) var(--ocean-photo) center / 100% 100% no-repeat;
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -9,6 +9,57 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(0deg,var(--color-abyss-900),transparent 23%);
+}
+.water {
+  position: absolute;
+  inset: 0 0 10% 43%;
+  pointer-events: none;
+  overflow: hidden;
+}
+.water::before, .water::after {
+  content: '';
+  position: absolute;
+  inset: -5% -12% 0;
+  transform-origin: 62% 0;
+  background: conic-gradient(from 145deg at 62% 0, transparent, #91ecff36 8deg,
+    transparent 13deg 32deg, #daeaff54 36deg, transparent 40deg 50deg,
+    #80e0ff52 58deg, transparent 63deg 74deg, #baf8ff38 77deg, transparent 82deg);
+  mask-image: linear-gradient(black, transparent 94%);
+}
+.water::after {
+  background: radial-gradient(ellipse 32% 17% at 62% 10%, #d1ffff9c, transparent),
+    radial-gradient(ellipse 22% 9% at 38% 17%, #6edbff66, transparent);
+}
+.water span {
+  position: absolute;
+  height: 100%;
+  width: var(--size);
+  opacity: 0;
+}
+.water span::before {
+  content: '';
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 21%, white 4%, transparent 18%),
+    radial-gradient(circle at 45% 43%, transparent 38%, #87deff77 62%, #fff9 68%, transparent 71%);
+  box-shadow: inset 1px 1px 1px #e3faffaa, 0 0 5px #7adfff47;
+}
+@keyframes glimmer {
+  from { transform: rotate(-6deg) scaleX(.93); opacity: .38; }
+  to { transform: rotate(7deg) scaleX(1.1); opacity: .92; }
+}
+@keyframes rise {
+  0% { transform: translate(0, 99%); opacity: 0; }
+  18% { opacity: .82; }
+  42% { transform: translate(-12px, 56%); }
+  72% { transform: translate(9px, 26%); opacity: .64; }
+  100% { transform: translate(-5px, -3%); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .water::before { animation: glimmer 8s ease-in-out infinite alternate; }
+  .water::after { animation: glimmer 4.7s ease-in-out infinite alternate-reverse; }
+  .water span { animation-name: rise; animation-timing-function: linear; animation-iteration-count: infinite; }
 }
 .scene {
   position: relative;
@@ -69,6 +120,8 @@
   .action p { border: none; padding: 0; }
 }
 @media (max-width: 47.99rem) {
+  .water { inset: 0 0 auto; height: min(68vw, 21rem); }
+  .water span:nth-child(3n) { display: none; }
   .ocean { background-size: auto 72%; background-position: 74% top; }
   .ocean::before {
     background: linear-gradient(0deg,var(--color-abyss-900) 5%,#0e0321 32%,transparent 67%),
