@@ -103,6 +103,12 @@ export const galleryImages: MediaItem[] = [
     Метаданные (EXIF, GPS, XMP) из файлов вырезаны.
   */
   {
+    src: '/media/gallery/mgik-coach-led-warmup-december.jpg',
+    alt: 'Тренер PRIME SWIM показывает упражнение на разминке у бассейна МГИК, дети повторяют',
+    width: 720,
+    height: 540,
+  },
+  {
     src: '/media/gallery/mgik-coach-explains-at-edge-december.jpg',
     alt: 'Тренер PRIME SWIM объясняет упражнение группе у бортика бассейна МГИК',
     width: 720,
