@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import {
   coachIntroVideo,
   galleryVideos,
+  rodinaCompetitionVideo,
   heroImage,
   heroImageNarrow,
   poolMainImage,
@@ -69,7 +70,7 @@ const sets: Record<string, MediaItem[]> = {
     откатывается. У VideoItem поле называется poster, поэтому набор собирается
     отдельно.
   */
-  videoPosters: [coachIntroVideo, ...galleryVideos].map((video) => ({
+  videoPosters: [coachIntroVideo, ...galleryVideos, rodinaCompetitionVideo].map((video) => ({
     src: video.poster,
     alt: video.alt,
     width: video.width,
