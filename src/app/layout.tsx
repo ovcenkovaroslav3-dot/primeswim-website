@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import { Unbounded, Onest } from 'next/font/google';
 
 import './globals.css';
+import styles from './ocean.module.css';
+import imageLoader from '@/lib/image-loader';
+import type { CSSProperties } from 'react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { LandingHeader } from '@/components/LandingHeader';
@@ -107,8 +110,12 @@ export default function RootLayout({
           Перейти к содержанию
         </a>
         {/* посадочная для рекламы живёт без меню: см. ChromeSwitch */}
-        <ChromeSwitch home={<Header ocean />} full={<Header />} landing={<LandingHeader />} />
-        <main id="main" className="flex-1">
+        <ChromeSwitch full={<Header />} landing={<LandingHeader />} />
+        <main
+          id="main"
+          className={`flex-1 ${styles.ocean}`}
+          style={{ '--ocean-photo': `url("${imageLoader({ src: '/media/mascot/deep-ocean.webp' })}")` } as CSSProperties}
+        >
           {children}
         </main>
         <ChromeSwitch full={<Footer />} landing={<LandingFooter />} />

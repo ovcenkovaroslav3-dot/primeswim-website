@@ -38,7 +38,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
     <>
       <JsonLd data={breadcrumbList} />
-      <nav aria-label="Хлебные крошки" className="mb-8">
+      <nav aria-label="Хлебные крошки" className="ocean-trail">
         <ol className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
           {items.map((item, index) => {
             const isLast = index === items.length - 1;

@@ -33,7 +33,7 @@ export function ProgramIntro({
   accent?: ReactNode;
 }) {
   return (
-    <Section id="program-intro" labelledBy="program-intro-title" className="bg-surface !pt-2 md:!pt-6">
+    <Section id="program-intro" labelledBy="program-intro-title" className="bg-surface">
       <SectionHeading as="h1" id="program-intro-title" eyebrow={eyebrow} title={h1} />
       {accent}
       <div className="mt-6 max-w-[62ch] space-y-4 text-base leading-relaxed text-ink-soft">

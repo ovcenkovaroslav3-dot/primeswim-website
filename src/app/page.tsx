@@ -11,9 +11,6 @@ import { Faq } from '@/components/sections/Faq';
 import { Contacts } from '@/components/sections/Contacts';
 import { FinalCta } from '@/components/sections/FinalCta';
 import { StructuredData } from '@/components/StructuredData';
-import imageLoader from '@/lib/image-loader';
-import type { CSSProperties } from 'react';
-import styles from './home.module.css';
 
 /*
   Главная.
@@ -63,9 +60,7 @@ import styles from './home.module.css';
 */
 export default function HomePage() {
   return (
-    <div className={styles.home} style={{
-      '--ocean-photo': `url("${imageLoader({ src: '/media/mascot/deep-ocean.webp' })}")`,
-    } as CSSProperties}>
+    <>
       <StructuredData />
       <Hero />
       <ProofStrip />
@@ -94,6 +89,6 @@ export default function HomePage() {
         intro="Пробное плавание для детей от 7 лет в бассейне МГИК, Химки, Левобережный. Подберём группу по возрасту и уровню ребёнка."
       />
       <Contacts />
-    </div>
+    </>
   );
 }

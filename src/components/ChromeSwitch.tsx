@@ -11,8 +11,8 @@ import type { ReactNode } from 'react';
 */
 export const LANDING_PATH = '/probnoe-zanyatie';
 
-export function ChromeSwitch({ full, landing, home }: { home?: ReactNode; full: ReactNode; landing: ReactNode }) {
+export function ChromeSwitch({ full, landing }: { full: ReactNode; landing: ReactNode }) {
   const pathname = usePathname() ?? '';
   const isLanding = pathname === LANDING_PATH || pathname.startsWith(`${LANDING_PATH}/`);
-  return <>{isLanding ? landing : pathname === '/' && home ? home : full}</>;
+  return <>{isLanding ? landing : full}</>;
 }

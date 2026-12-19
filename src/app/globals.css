@@ -1165,7 +1165,7 @@
   }
 }
 
-/* Только главная. Меню телефона открывается в отдельном портале. */
+/* Общая шапка Deep Ocean. Меню телефона открывается в отдельном портале. */
 .ocean-header ~ footer {
   background-image: linear-gradient(150deg, #0a1034, #060923);
 }
@@ -1191,7 +1191,7 @@
 .ocean-header :is(button,a[data-goal="cta_booking"]):hover { background: #ffffff24; }
 @media (width < 87rem) {
   .ocean-header nav ul { gap: .85rem; }
-  .ocean-header a[data-goal="click_phone"] { display:none; }
+  .ocean-header:not(.trial-header) a[data-goal="click_phone"] { display:none; }
 }
 @media (width < 40rem) {
   .ocean-header > div { padding: .3rem .6rem .3rem 1rem; top: .5rem; gap: .5rem; }

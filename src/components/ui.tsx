@@ -162,7 +162,7 @@ export function SectionHeading({
 
   return (
     // появление задано здесь, чтобы не повторять класс в каждой секции
-    <div className={`reveal max-w-3xl ${alignment}`.trim()}>
+    <div className={Heading === 'h1' ? 'ocean-intro' : `reveal max-w-3xl ${alignment}`.trim()}>
       {eyebrow ? (
         <p className="mb-4 text-xs font-medium tracking-[0.2em] text-ink-muted uppercase">
           {eyebrow}
