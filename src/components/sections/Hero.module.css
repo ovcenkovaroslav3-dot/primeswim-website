@@ -10,6 +10,17 @@
   inset: 0;
   background: linear-gradient(0deg,var(--color-abyss-900),transparent 23%);
 }
+/* Свет из прежней сцены проходит поверх фотографии, под текстом и Прайми. */
+.light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: .68;
+  mask-image: linear-gradient(0deg, transparent 2%, black 32%),
+    linear-gradient(100deg, #0007 25%, black 56%);
+  mask-composite: intersect;
+}
 .water {
   position: absolute;
   inset: 0 0 10% 43%;
@@ -120,6 +131,10 @@
   .action p { border: none; padding: 0; }
 }
 @media (max-width: 47.99rem) {
+  .light {
+    height: 65%;
+    mask-image: linear-gradient(black 30%, transparent 95%);
+  }
   .water { inset: 0 0 auto; height: min(68vw, 21rem); }
   .water span:nth-child(3n) { display: none; }
   .ocean { background-size: auto 72%; background-position: 74% top; }

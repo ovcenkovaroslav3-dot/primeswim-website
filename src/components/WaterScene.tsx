@@ -27,6 +27,7 @@ uniform vec3  u_deep;     // цвет дна кадра
 uniform vec3  u_mid;      // цвет верха кадра
 uniform vec3  u_violet;   // второе свечение
 uniform vec3  u_accent;   // акцентный свет
+uniform bool  u_raysOnly; // слой света поверх фотографии Deep Ocean
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -109,10 +110,23 @@ void main() {
   for (int i = 0; i < 3; i++) {
     float fi = float(i);
     float x = p.x + p.y * (0.30 + fi * 0.10);
+    if (u_raysOnly) {
+      // Преломление у поверхности: к дну лучи расходятся и смягчаются.
+      float depthBelow = 1.0 - uv.y;
+      float source = 0.78 + u_mouse.x * 0.035 + 0.022 * sin(t * 0.55 + fi);
+      x = (uv.x - source) * u_res.x / u_res.y / (0.55 + depthBelow);
+      x += 0.016 * sin(t * 0.8 + x * 6.0 + fi);
+    }
     float w = fbm(vec2(x * 2.2 + fi * 11.0, t * 0.09 + fi * 5.0));
     shafts += smoothstep(0.40, 0.95, w);
   }
   shafts *= 0.333 * smoothstep(-0.8, 0.8, p.y);
+  if (u_raysOnly) {
+    // Чёрный остаётся прозрачным при наложении screen. Пузырьки уже есть в Hero.
+    float light = shafts * 2.6 + caustic(p * 2.1, t * 0.5) * 0.22 * uv.y;
+    gl_FragColor = vec4(u_accent * light, 1.0);
+    return;
+  }
   col += u_accent * shafts * 1.05;
 
   // ── каустика ближе к поверхности
@@ -152,12 +166,14 @@ export function WaterScene({
   mid = '#26073f',
   violet = '#8a28cd',
   accent = '#b9e4e2',
+  raysOnly = false,
   className = '',
 }: {
   deep?: string;
   mid?: string;
   violet?: string;
   accent?: string;
+  raysOnly?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -215,6 +231,7 @@ export function WaterScene({
     put('u_mid', mid);
     put('u_violet', violet);
     put('u_accent', accent);
+    gl.uniform1i(gl.getUniformLocation(prog, 'u_raysOnly'), raysOnly ? 1 : 0);
 
     // мобильные GPU считают шум заметно медленнее: режем и разрешение, и октавы
     const coarse = window.matchMedia('(pointer: coarse)').matches;
@@ -284,7 +301,7 @@ export function WaterScene({
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onMove);
     };
-  }, [deep, mid, violet, accent]);
+  }, [deep, mid, violet, accent, raysOnly]);
 
   return (
     <canvas

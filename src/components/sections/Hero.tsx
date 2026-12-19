@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { Picture } from '../Picture';
 import { MascotOrca } from '../MascotOrca';
+import { WaterScene } from '../WaterScene';
 import styles from './Hero.module.css';
 import { contacts } from '@/content/contacts';
 import { prices } from '@/content/prices';
@@ -34,6 +35,7 @@ const coachShortName =
 export function Hero() {
   return (
     <section aria-labelledby="hero-title" className={`on-dark text-white ${styles.ocean}`}>
+      <WaterScene className={styles.light} raysOnly accent="#a5ddff" />
       <div aria-hidden="true" className={styles.water}>
         {bubbles.map(([left, size, duration, phase]) => (
           <span key={left} style={{
