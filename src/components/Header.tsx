@@ -17,6 +17,7 @@ export const navLinks = [
   { href: '/trener/', label: 'Тренер' },
   { href: '/bassein/', label: 'Бассейн' },
   { href: '/roditelyam/', label: 'Родителям' },
+  { href: '/sorevnovaniya/', label: 'Соревнования' },
   { href: '/galereya/', label: 'Галерея' },
 ];
 
@@ -57,14 +58,12 @@ export function Header() {
             <span className="sr-only"> — на главную страницу</span>
           </Link>
 
-          <nav aria-label="Основная навигация" className="ml-auto hidden lg:block">
+          <nav aria-label="Основная навигация" className="ml-auto hidden xl:block">
             {/*
-              На 1024 меню, телефон и кнопка вместе шире контейнера, и шапка
-              уезжала вбок на пять пикселей. Вместо того чтобы прятать телефон
-              или само меню, поджимаем шаг между пунктами и логотип — на
-              широком экране и то и другое возвращается к прежнему размеру.
+              Полный список помещается рядом с телефоном и кнопкой записи
+              на широком экране; на меньшей ширине доступно выдвижное меню.
             */}
-            <ul className="flex items-center gap-4 xl:gap-6">
+            <ul className="flex items-center gap-6">
               {navLinks.map((link) => (
                 <li key={link.href}>
                   <Link
@@ -78,7 +77,7 @@ export function Header() {
             </ul>
           </nav>
 
-          <div className="ml-auto flex items-center gap-3 lg:ml-0">
+          <div className="ml-auto flex items-center gap-3 xl:ml-0">
             <a
               href={contacts.phone.href}
               data-goal="click_phone"
