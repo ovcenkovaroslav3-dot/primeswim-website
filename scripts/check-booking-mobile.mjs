@@ -350,7 +350,56 @@ async function checkTariffAmounts(width) {
   }
 }
 
+async function checkCompetitionsNavigation(width) {
+  const page = await browser.newPage({
+    ...(width === 390 ? devices['iPhone 13'] : {}),
+    viewport: { width, height: 844 }, reducedMotion: 'reduce',
+  });
+  try {
+    await page.goto(base + '/');
+    const trigger = page.getByRole('button', { name: 'Открыть меню' });
+    const dialog = page.getByRole('dialog', { name: 'Меню сайта' });
+    const header = page.locator('header').first();
+    const desktop = width >= 1280;
+    if (!desktop) {
+      await trigger.click();
+      await dialog.waitFor();
+      assert.ok(await dialog.getByRole('link', { name: 'Записаться на пробное занятие' }).isVisible());
+    } else {
+      assert.equal(await trigger.isVisible(), false);
+      const logo = header.locator('a[href="/"]').first();
+      const booking = header.getByRole('link', { name: 'Записаться', exact: true });
+      const [logoBox, bookingBox] = await Promise.all([logo.boundingBox(), booking.boundingBox()]);
+      assert.ok(logoBox && bookingBox && bookingBox.y < logoBox.y + logoBox.height,
+        'Логотип, меню и кнопка записи должны помещаться в одну строку');
+    }
+    const menu = desktop
+      ? header.getByRole('navigation', { name: 'Основная навигация' })
+      : dialog.getByRole('navigation', { name: 'Меню в мобильной версии' });
+    const competitions = menu.getByRole('link', { name: 'Соревнования', exact: true });
+    assert.equal(await competitions.getAttribute('href'), '/sorevnovaniya/');
+    await competitions.click();
+    await page.waitForURL('**/sorevnovaniya/');
+    await page.getByRole('heading', { level: 1, name: /Соревнования/i }).waitFor();
+    await dialog.waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => document.body.style.overflow !== 'hidden');
+    if (width === 1024) {
+      await trigger.click();
+      await dialog.waitFor();
+      await page.setViewportSize({ width: 1280, height: 844 });
+      await dialog.waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => document.body.style.overflow !== 'hidden');
+      await page.setViewportSize({ width: 1024, height: 844 });
+      assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+    }
+    console.log('Соревнования: переход из главного меню', width, 'OK');
+  } finally {
+    await page.close();
+  }
+}
+
 try {
+  for (const width of [390, 1024, 1280]) await checkCompetitionsNavigation(width);
   for (const width of [390, 1440]) {
     await checkWeekendBooking(width);
     await checkPickerHandoff(width);
