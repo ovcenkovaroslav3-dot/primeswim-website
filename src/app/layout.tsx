@@ -107,7 +107,7 @@ export default function RootLayout({
           Перейти к содержанию
         </a>
         {/* посадочная для рекламы живёт без меню: см. ChromeSwitch */}
-        <ChromeSwitch full={<Header />} landing={<LandingHeader />} />
+        <ChromeSwitch home={<Header ocean />} full={<Header />} landing={<LandingHeader />} />
         <main id="main" className="flex-1">
           {children}
         </main>

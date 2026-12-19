@@ -50,7 +50,7 @@ export function ProofStrip() {
   return (
     <section
       aria-label="Коротко о школе"
-      className="on-dark bg-abyss-900 px-4 py-8 text-white sm:px-6 sm:py-10"
+      className="on-dark overflow-hidden rounded-b-[50%_2.5rem] bg-abyss-900 px-4 pt-6 pb-16 text-white sm:px-6"
     >
       <ul className="mx-auto grid w-full max-w-6xl gap-y-4 lg:grid-cols-4 lg:gap-y-0">
         {proofPoints.map((point, i) => (

@@ -21,20 +21,20 @@ export const navLinks = [
   { href: '/galereya/', label: 'Галерея' },
 ];
 
-export function Header() {
+export function Header({ ocean = false }: { ocean?: boolean } = {}) {
   return (
     <>
       {/* На широком экране каналы над шапкой; в мобильной версии они в меню. */}
-      <div className="hidden border-b border-hairline bg-surface-alt lg:block">
+      {!ocean && <div className="hidden border-b border-hairline bg-surface-alt lg:block">
         <div className="mx-auto flex w-full max-w-[75rem] flex-wrap items-center justify-center gap-3 px-4 py-1 sm:gap-4 sm:px-6 lg:justify-end">
           <span className="text-xs text-ink-muted">
             Каналы школы
           </span>
           <SocialLinks variant="bar" />
         </div>
-      </div>
+      </div>}
 
-      <header className="sticky top-0 z-50 border-b border-hairline bg-surface/95 backdrop-blur">
+      <header className={ocean ? "ocean-header sticky top-0 z-50 h-0" : "sticky top-0 z-50 border-b border-hairline bg-surface/95 backdrop-blur"}>
         {/*
           75rem, а не max-w-6xl: поля здесь внутри контейнера, а у Section —
           снаружи. С 6xl логотип стоял на 24 px правее заголовков секций.
@@ -54,7 +54,7 @@ export function Header() {
               логотипу на телефоне попадал в пустоту между ними.
             */}
             <Link href="/" className="inline-flex min-h-11 min-w-0 max-w-full items-center">
-            <Logo mark="wide" />
+            <Logo inverted={ocean} mark={ocean ? "always" : "wide"} />
             <span className="sr-only"> — на главную страницу</span>
           </Link>
 

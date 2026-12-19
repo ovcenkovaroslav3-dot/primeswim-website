@@ -1,0 +1,84 @@
+.ocean {
+  background: var(--color-abyss-950) center / 100% 100% no-repeat;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.ocean::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg,var(--color-abyss-900),transparent 23%);
+}
+.scene {
+  position: relative;
+  margin: auto;
+  max-width: 94rem;
+  padding: 7rem 5% 1.5rem;
+  min-height: clamp(43rem, 58vw, 57rem);
+  display: flex;
+  flex-direction: column;
+}
+.art {
+  position: absolute;
+  width: 44%;
+  top: 16%;
+  right: 9%;
+  filter: drop-shadow(0 0 12px #959aff52);
+}
+.copy {
+  position: relative;
+  margin-block: auto;
+  font-size: clamp(1rem,1.35vw,1.3rem);
+}
+.copy h1 {
+  font-size: min(5.8vw,5.45rem);
+  line-height: 1.06;
+  letter-spacing: -.045em;
+  margin: .35em 0 .55em;
+  overflow-wrap: anywhere;
+}
+.action,.bottom,.lane {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.action { flex-wrap: wrap; font-weight: 500; }
+.action p { border-left: 1px solid #ffffff80; padding-left: 1.5rem; }
+.bottom { position: relative; justify-content: space-between; margin-top: 2rem; }
+.lane {
+  justify-content: space-between;
+  flex: 0 0 26%;
+  border-top: 1px solid;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  gap: 0;
+}
+.lane span::before {
+  content: '';
+  display: block;
+  height: 10px;
+  width: 2px;
+  margin: -5px auto 6px;
+  background: currentColor;
+}
+.lane span:first-child { color: var(--color-lime-400); }
+@media (max-width: 70rem) {
+  .art { top: 21%; right: 4%; width: 47%; }
+  .action { flex-direction: column; align-items: flex-start; gap: .65rem; }
+  .action p { border: none; padding: 0; }
+}
+@media (max-width: 47.99rem) {
+  .ocean { background-size: auto 72%; background-position: 74% top; }
+  .ocean::before {
+    background: linear-gradient(0deg,var(--color-abyss-900) 5%,#0e0321 32%,transparent 67%),
+      linear-gradient(90deg,#09041bbd,transparent);
+  }
+  .scene { padding: 5.75rem 5% 1.5rem; min-height: 0; }
+  .art { width: min(62vw,19rem); top: 5.5rem; right: 1%; }
+  .copy { padding-top: min(43vw,13rem); }
+  .copy h1 { font-size: min(10.9vw,3.7rem); }
+  .action a { padding-inline: 1rem; width: min(100%,22rem); }
+  .bottom { flex-direction: column; align-items: stretch; }
+  .lane { flex: auto; }
+}

@@ -1164,3 +1164,33 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Только главная. Меню телефона открывается в отдельном портале. */
+.ocean-header > div {
+  position: relative;
+  top: .75rem;
+  width: 96%;
+  max-width: 92rem;
+  background: linear-gradient(110deg,#100823ef,#181439cb);
+  backdrop-filter: blur(18px);
+  border: 1px solid #ffffff42;
+  box-shadow: inset 0 1px 6px #ffffff16;
+  border-radius: 2.25rem;
+  padding-block: .45rem;
+}
+.ocean-header :is(nav a, a[data-goal], button) { color: white; }
+.ocean-header nav a:hover { color: var(--color-lime-400); }
+.ocean-header :is(button,a[data-goal="cta_booking"]) {
+  border: 1px solid #ffffff80;
+  border-radius: 2rem;
+  background: transparent;
+}
+.ocean-header :is(button,a[data-goal="cta_booking"]):hover { background: #ffffff24; }
+@media (width < 87rem) {
+  .ocean-header nav ul { gap: .85rem; }
+  .ocean-header a[data-goal="click_phone"] { display:none; }
+}
+@media (width < 40rem) {
+  .ocean-header > div { padding: .3rem .6rem .3rem 1rem; top: .5rem; gap: .5rem; }
+  .ocean-header .font-display { font-size: 1rem; }
+}

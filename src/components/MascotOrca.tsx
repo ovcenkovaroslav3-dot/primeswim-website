@@ -108,13 +108,7 @@ export function MascotOrca({
               width={760}
               height={760}
               decoding="async"
-              /*
-                Не priority. Кандидат в LCP на первом экране — фотография
-                бассейна, и очередь загрузки принадлежит ей: талисман,
-                вставший в неё первым, отодвинул бы единственное
-                доказательство места ради украшения.
-              */
-              fetchPriority="low"
+              fetchPriority={motion === 'hero' ? 'high' : 'low'}
               className="block h-auto w-full select-none"
             />
           </picture>
