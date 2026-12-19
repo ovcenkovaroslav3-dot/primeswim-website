@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 import { CoachPortrait } from '../CoachPortrait';
 import { EnrollmentLinks } from '../EnrollmentLinks';
 import { Picture } from '../Picture';
@@ -64,13 +62,13 @@ export function TrialHero() {
             </p>
 
             <div className="mt-5 sm:mt-7">
-              <Link
+              <a
                 href="#booking"
                 data-goal="cta_booking"
                 className="lift glow-accent inline-flex min-h-13 w-full items-center justify-center rounded-control bg-lime-400 px-7 text-center text-base font-semibold text-abyss-950 hover:bg-lime-300 sm:w-auto"
               >
                 Записаться на пробное
-              </Link>
+              </a>
               {trialPrice ? (
                 <p className="mt-3 text-sm text-white/70">Пробное занятие — {rub(trialPrice)}</p>
               ) : null}

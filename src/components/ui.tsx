@@ -60,6 +60,11 @@ export function ButtonLink({
 } & Omit<ComponentProps<'a'>, 'href'>) {
   const classes = buttonClass(variant, size, className);
 
+  // Для якоря в текущем документе не нужна предзагрузка маршрута Next.
+  if (!external && href.startsWith('#')) {
+    return <a href={href} className={classes} {...rest}>{children}</a>;
+  }
+
   if (external) {
     return (
       <a
