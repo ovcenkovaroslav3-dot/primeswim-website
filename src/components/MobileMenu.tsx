@@ -195,6 +195,7 @@ export function MobileMenu() {
                       <li key={link.href} className="menu-item" style={{ ['--i' as string]: i }}>
                         <Link
                           href={link.href}
+                          prefetch={false}
                           onClick={() => setOpen(false)}
                           className="flex min-h-12 items-center press [--press-scale:0.98] rounded-control px-3 text-lg font-medium text-ink hover:bg-surface-alt hover:text-brand-600 dark:hover:text-brand-200"
                         >

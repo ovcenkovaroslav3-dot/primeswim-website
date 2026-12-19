@@ -56,6 +56,7 @@ export function Header() {
               <li key={link.href}>
                 <Link
                   href={link.href}
+                  prefetch={false}
                   className="inline-block py-2 text-sm font-medium text-ink-soft transition-colors hover:text-brand-600 dark:hover:text-brand-200"
                 >
                   {link.label}

@@ -355,6 +355,14 @@ async function checkCompetitionsNavigation(width) {
     ...(width === 390 ? devices['iPhone 13'] : {}),
     viewport: { width, height: 844 }, reducedMotion: 'reduce',
   });
+  const missingSegments = new Set();
+  page.on('response', (response) => {
+    if (response.status() !== 404) return;
+    const { origin, pathname } = new URL(response.url());
+    if (origin === new URL(base).origin && pathname.endsWith('.txt')) {
+      missingSegments.add(pathname);
+    }
+  });
   try {
     await page.goto(base + '/');
     const trigger = page.getByRole('button', { name: 'Открыть меню' });
@@ -392,6 +400,7 @@ async function checkCompetitionsNavigation(width) {
       await page.setViewportSize({ width: 1024, height: 844 });
       assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
     }
+    assert.deepEqual([...missingSegments], [], 'При открытии меню и переходе не должно быть 404 для данных страниц');
     console.log('Соревнования: переход из главного меню', width, 'OK');
   } finally {
     await page.close();

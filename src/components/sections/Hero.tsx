@@ -51,7 +51,7 @@ export function Hero() {
           <MascotOrca />
         </div>
         <div className={styles.copy}>
-          <Link href="/bassein/" className="inline-flex items-center gap-2 font-medium hover:underline">
+          <Link prefetch={false} href="/bassein/" className="inline-flex items-center gap-2 font-medium hover:underline">
             <svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true" className="fill-lime-400">
               <path fillRule="evenodd" d="M9 22C7 19 0 12 0 9a9 9 0 1 1 18 0c0 4-7 10-9 13ZM9 5a4 4 0 1 0 0 8 4 4 0 1 0 0-8Z"/>
             </svg>
@@ -69,7 +69,7 @@ export function Hero() {
             {trialPrice ? <p>45 минут · {rub(trialPrice)}</p> : null}
           </div>
           {coach && (
-            <Link href="/trener/" data-goal="hero_coach" className="group mt-6 flex w-fit items-center gap-3">
+            <Link prefetch={false} href="/trener/" data-goal="hero_coach" className="group mt-6 flex w-fit items-center gap-3">
               <span className="size-11 shrink-0 overflow-hidden rounded-full [&>picture]:size-full">
                 <Picture src={coach.photo.src} alt="" width={coach.photo.width} height={coach.photo.height}
                   sizes="44px" className="size-full object-cover object-[50%_20%]" />
@@ -84,8 +84,8 @@ export function Hero() {
         <div className={styles.bottom}>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             <strong>Новый набор</strong><EnrollmentLinks dark />
-            <Link href="/raspisanie/" data-goal="cta_schedule" className="underline underline-offset-4">Расписание занятий</Link>
-            {fromPrice ? <Link href="/price/" className="hover:underline">От {rub(fromPrice)} за занятие в абонементе</Link> : null}
+            <Link prefetch={false} href="/raspisanie/" data-goal="cta_schedule" className="underline underline-offset-4">Расписание занятий</Link>
+            {fromPrice ? <Link prefetch={false} href="/price/" className="hover:underline">От {rub(fromPrice)} за занятие в абонементе</Link> : null}
           </div>
           <div aria-hidden="true" className={styles.lane}>
             {[0,5,10,15,20,25].map(m => <span key={m}>{m} м</span>)}
