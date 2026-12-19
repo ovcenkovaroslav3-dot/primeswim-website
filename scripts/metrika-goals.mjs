@@ -14,7 +14,7 @@ try {
  const goal='ym:s:goal'+matches[0].id;
  const metrics='ym:s:visits,'+goal+'visits,'+goal+'reaches';
  let valid=0;
- for(const [key,filters] of Object.entries({landing:"ym:s:startURL=@'qa_deep_ocean'",source:"ym:s:lastUTMSource=='qa_deep_ocean'"})){
+ for(const [key,filters] of Object.entries( {anyPage:"EXISTS(ym:pv:URL=@'qa_deep_ocean')",robot:"ym:s:isRobot=='Yes' AND EXISTS(ym:pv:URL=@'qa_deep_ocean')",landing:"ym:s:startURL=@'qa_deep_ocean'",source:"ym:s:lastUTMSource=='qa_deep_ocean'"})){
   stage=key;
   try{
    const report=await get('/stat/v1/data?'+new URLSearchParams({ids,date1,date2:date1,metrics,filters,accuracy:'full'}));
