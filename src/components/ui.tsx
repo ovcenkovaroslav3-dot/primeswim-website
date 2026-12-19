@@ -80,7 +80,7 @@ export function ButtonLink({
   }
 
   return (
-    <Link href={href} className={classes} {...rest}>
+    <Link href={href} prefetch={false} className={classes} {...rest}>
       {children}
     </Link>
   );

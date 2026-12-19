@@ -24,6 +24,7 @@
 import { chromium } from 'playwright';
 
 const PAGES = ['/', '/probnoe-zanyatie/', '/raspisanie/', '/price/', '/trener/', '/bassein/', '/roditelyam/', '/galereya/', '/sorevnovaniya/', '/plavanie-s-nulya/', '/tehnika-plavaniya/', '/dogovor/', '/policy/', '/soglasie/'];
+const CHECKLIST = '/blog/pervoe-zanyatie-po-plavaniyu-cheklist/';
 const BASE = process.env.BASE_URL || 'http://localhost:3000';
 
 // SHOT_EXECUTABLE — путь к браузеру в облачной среде, где канала chrome нет (см. shot.mjs)
@@ -32,15 +33,30 @@ const browser = await chromium.launch(
 );
 const found = { console: [], overflow: [], headings: [], alt: [], dupIds: [], emptyLinks: [], links: new Map(), titles: [] };
 
-for (const p of PAGES) {
+for (const p of [...PAGES, '/blog/', CHECKLIST]) {
   const page = await browser.newPage({ viewport: { width: 375, height: 844 }, deviceScaleFactor: 2, isMobile: true });
   const errs = [];
+  page.on('response', (response) => {
+    const { origin, pathname } = new URL(response.url());
+    if (origin === new URL(BASE).origin && response.status() === 404 && pathname.endsWith('.txt')) {
+      errs.push(`404 при загрузке данных страницы: ${pathname}`);
+    }
+  });
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 120)); });
   page.on('pageerror', (e) => errs.push('pageerror: ' + String(e).slice(0, 120)));
 
   const res = await page.goto(BASE + p, { waitUntil: 'load' });
   if (res.status() !== 200) found.console.push(`${p}: HTTP ${res.status()}`);
   await page.waitForTimeout(500);
+  // Ошибки предзагрузки появляются только при попадании ссылок в область просмотра.
+  if (p === '/' || p === CHECKLIST || p === '/dogovor/') {
+    const links = page.locator('main a[href^="/"]');
+    if (!(await links.count())) errs.push('Не найдены ссылки для проверки предзагрузки');
+    for (const link of await links.all()) {
+      if (await link.isVisible()) await link.scrollIntoViewIfNeeded();
+    }
+    await page.waitForTimeout(500);
+  }
 
   const r = await page.evaluate(() => {
     const out = {};
@@ -95,3 +111,6 @@ report('ссылки без названия', found.emptyLinks);
 report('мета и h1', found.titles);
 report('битые внутренние ссылки', broken);
 console.log(`внутренних адресов проверено: ${found.links.size}`);
+if (broken.length || Object.values(found).some((items) => Array.isArray(items) && items.length)) {
+  process.exitCode = 1;
+}

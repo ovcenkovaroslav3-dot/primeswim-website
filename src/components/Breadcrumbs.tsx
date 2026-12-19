@@ -47,6 +47,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
               <li key={item.label} className="flex items-center gap-2">
                 {item.href && !isLast ? (
                   <Link
+                    prefetch={false}
                     href={item.href}
                     /*
                       Зона нажатия 32 px вместо 20: строчная высота ссылки в
