@@ -35,7 +35,7 @@ export function MobileMenu() {
     document.body.style.overflow = "hidden";
 
     // При переходе на десктоп панель скрывается CSS: снимаем и блокировку прокрутки.
-    const desktop = window.matchMedia("(min-width: 64rem)");
+    const desktop = window.matchMedia("(min-width: 80rem)");
     const closeOnDesktop = () => {
       if (desktop.matches) setOpen(false);
     };
@@ -107,7 +107,7 @@ export function MobileMenu() {
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls="mobile-menu"
-        className="press inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-hairline text-ink hover:bg-surface-alt lg:hidden"
+        className="press inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-hairline text-ink hover:bg-surface-alt xl:hidden"
       >
         <span className="sr-only">Открыть меню</span>
         <svg
@@ -128,7 +128,7 @@ export function MobileMenu() {
 
       {open
         ? createPortal(
-            <div className="fixed inset-0 z-90 lg:hidden">
+            <div className="fixed inset-0 z-90 xl:hidden">
               <button
                 type="button"
                 aria-label="Закрыть меню"
