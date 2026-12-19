@@ -465,6 +465,15 @@ export type VideoItem = {
   height: number;
 };
 
+/** Дальний общий план второго заплыва, без звука. */
+export const rodinaCompetitionVideo: VideoItem = {
+  src: '/media/video/rodina-competition-2026-12-12.mp4',
+  poster: '/media/video/rodina-competition-2026-12-12-poster.jpg',
+  alt: 'Второй заплыв соревнований в большой ванне СК «Родина»',
+  width: 360,
+  height: 640,
+};
+
 /**
  * Видео с тренировок для галереи «PRIME SWIM в жизни».
  * Из шести присланных клипов выбраны три: старт с тумб, разбор техники у

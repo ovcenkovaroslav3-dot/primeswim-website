@@ -1,7 +1,7 @@
 import { OrcaMark } from "../OrcaMark";
 import { VideoCard } from "../VideoCard";
 import { competitionPillars } from "@/content/journey";
-import { startsDrillVideo } from "@/content/media";
+import { rodinaCompetitionVideo } from "@/content/media";
 import Link from "next/link";
 
 /*
@@ -102,13 +102,13 @@ export function Competitions({ headingAs = 'h2' }: { headingAs?: 'h1' | 'h2' } =
           <figure className="w-full max-w-[180px] max-[369px]:mx-auto">
             <VideoCard
               goal="play_video"
-              src={startsDrillVideo.src}
-              poster={startsDrillVideo.poster}
-              label={startsDrillVideo.alt}
-              width={startsDrillVideo.width}
-              height={startsDrillVideo.height}
+              src={rodinaCompetitionVideo.src}
+              poster={rodinaCompetitionVideo.poster}
+              label={rodinaCompetitionVideo.alt}
+              width={rodinaCompetitionVideo.width}
+              height={rodinaCompetitionVideo.height}
             />
-            <figcaption className="mt-2 text-xs leading-normal text-white/75">Старт с тумбы на тренировке</figcaption>
+            <figcaption className="mt-2 text-xs leading-normal text-white/75">Соревнования, СК «Родина», 12 декабря 2026. Второй заплыв.</figcaption>
           </figure>
           <div className="max-w-[54ch] self-center text-sm leading-relaxed text-white/85 sm:text-base">
             <p>Обсудите с тренером, посильна ли ребёнку дистанция и освоил ли он старт, повороты и финиш.</p>

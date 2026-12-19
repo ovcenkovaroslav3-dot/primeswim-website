@@ -398,8 +398,37 @@ async function checkCompetitionsNavigation(width) {
   }
 }
 
+async function checkCompetitionVideo(width) {
+  const page = await browser.newPage({
+    ...(width === 390 ? devices['iPhone 13'] : {}),
+    viewport: { width, height: 844 }, reducedMotion: 'reduce',
+  });
+  try {
+    await page.goto(base + '/sorevnovaniya/');
+    const card = page.locator('#competitions figure');
+    assert.match(await card.locator('figcaption').innerText(), /СК «Родина».*Второй заплыв/);
+    const video = card.locator('video');
+    assert.equal(await video.getAttribute('src'), '/media/video/rodina-competition-2026-12-12.mp4');
+    assert.equal(await video.getAttribute('preload'), 'none');
+    assert.equal(await video.getAttribute('controls'), null);
+    const play = card.getByRole('button', { name: /Смотреть: Второй заплыв/ });
+    await play.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('#competitions figure img')?.naturalWidth > 0);
+    await play.click();
+    await page.waitForFunction(() => {
+      const video = document.querySelector('#competitions figure video');
+      return video?.controls && video?.currentTime > 0;
+    });
+    assert.equal(await video.evaluate((el) => el.duration), 8);
+    console.log('Соревнования: постер и воспроизведение', width, 'OK');
+  } finally {
+    await page.close();
+  }
+}
+
 try {
   for (const width of [390, 1024, 1280]) await checkCompetitionsNavigation(width);
+  for (const width of [390, 1280]) await checkCompetitionVideo(width);
   for (const width of [390, 1440]) {
     await checkWeekendBooking(width);
     await checkPickerHandoff(width);
