@@ -34,7 +34,7 @@ export function Programs() {
           <div className="min-w-0">
             <p className="text-sm text-ink-muted">Ваш тренер</p>
             <p className="font-medium text-ink">Ярослав Сергеевич Овченков</p>
-            <Link href="/blog/pervoe-zanyatie-po-plavaniyu-cheklist/" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-brand-600 dark:text-brand-200">
+            <Link prefetch={false} href="/blog/pervoe-zanyatie-po-plavaniyu-cheklist/" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-brand-600 dark:text-brand-200">
               <span className="link-draw underline-offset-4">Как проходит пробное</span>
               <ArrowIcon />
             </Link>

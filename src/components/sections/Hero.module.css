@@ -1,0 +1,152 @@
+.ocean {
+  background: var(--color-abyss-950) var(--ocean-photo) center / 100% 100% no-repeat;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.ocean::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg,var(--color-abyss-900),transparent 23%);
+}
+/* Свет из прежней сцены проходит поверх фотографии, под текстом и Прайми. */
+.light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: .68;
+  mask-image: linear-gradient(0deg, transparent 2%, black 32%),
+    linear-gradient(100deg, #0007 25%, black 56%);
+  mask-composite: intersect;
+}
+.water {
+  position: absolute;
+  inset: 0 0 10% 43%;
+  pointer-events: none;
+  overflow: hidden;
+}
+.water::before, .water::after {
+  content: '';
+  position: absolute;
+  inset: -5% -12% 0;
+  transform-origin: 62% 0;
+  background: conic-gradient(from 145deg at 62% 0, transparent, #91ecff36 8deg,
+    transparent 13deg 32deg, #daeaff54 36deg, transparent 40deg 50deg,
+    #80e0ff52 58deg, transparent 63deg 74deg, #baf8ff38 77deg, transparent 82deg);
+  mask-image: linear-gradient(black, transparent 94%);
+}
+.water::after {
+  background: radial-gradient(ellipse 32% 17% at 62% 10%, #d1ffff9c, transparent),
+    radial-gradient(ellipse 22% 9% at 38% 17%, #6edbff66, transparent);
+}
+.water span {
+  position: absolute;
+  height: 100%;
+  width: var(--size);
+  opacity: 0;
+}
+.water span::before {
+  content: '';
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 21%, white 4%, transparent 18%),
+    radial-gradient(circle at 45% 43%, transparent 38%, #87deff77 62%, #fff9 68%, transparent 71%);
+  box-shadow: inset 1px 1px 1px #e3faffaa, 0 0 5px #7adfff47;
+}
+@keyframes glimmer {
+  from { transform: rotate(-6deg) scaleX(.93); opacity: .38; }
+  to { transform: rotate(7deg) scaleX(1.1); opacity: .92; }
+}
+@keyframes rise {
+  0% { transform: translate(0, 99%); opacity: 0; }
+  18% { opacity: .82; }
+  42% { transform: translate(-12px, 56%); }
+  72% { transform: translate(9px, 26%); opacity: .64; }
+  100% { transform: translate(-5px, -3%); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .water::before { animation: glimmer 8s ease-in-out infinite alternate; }
+  .water::after { animation: glimmer 4.7s ease-in-out infinite alternate-reverse; }
+  .water span { animation-name: rise; animation-timing-function: linear; animation-iteration-count: infinite; }
+}
+.scene {
+  position: relative;
+  margin: auto;
+  max-width: 94rem;
+  padding: 7rem 5% 1.5rem;
+  min-height: clamp(43rem, 58vw, 57rem);
+  display: flex;
+  flex-direction: column;
+}
+.art {
+  position: absolute;
+  width: 44%;
+  top: 16%;
+  right: 9%;
+  filter: drop-shadow(0 0 12px #959aff52);
+}
+.copy {
+  position: relative;
+  margin-block: auto;
+  font-size: clamp(1rem,1.35vw,1.3rem);
+}
+.copy h1 {
+  font-size: min(5.8vw,5.45rem);
+  line-height: 1.06;
+  letter-spacing: -.045em;
+  margin: .35em 0 .55em;
+  overflow-wrap: anywhere;
+}
+.action,.bottom,.lane {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.action { flex-wrap: wrap; font-weight: 500; }
+.action p { border-left: 1px solid #ffffff80; padding-left: 1.5rem; }
+.bottom { position: relative; justify-content: space-between; margin-top: 2rem; }
+.lane {
+  justify-content: space-between;
+  flex: 0 0 26%;
+  border-top: 1px solid;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  gap: 0;
+}
+.lane span::before {
+  content: '';
+  display: block;
+  height: 10px;
+  width: 2px;
+  margin: -5px auto 6px;
+  background: currentColor;
+}
+.lane span:first-child { color: var(--color-lime-400); }
+@media (max-width: 70rem) {
+  .art { top: 21%; right: 4%; width: 47%; }
+  .action { flex-direction: column; align-items: flex-start; gap: .65rem; }
+  .action p { border: none; padding: 0; }
+}
+@media (max-width: 47.99rem) {
+  .light {
+    height: 65%;
+    mask-image: linear-gradient(black 30%, transparent 95%);
+  }
+  .water { inset: 0 0 auto; height: min(68vw, 21rem); }
+  .water span:nth-child(3n) { display: none; }
+  .ocean { background-size: auto 72%; background-position: 74% top; }
+  .ocean::before {
+    background: linear-gradient(0deg,var(--color-abyss-900) 5%,#0e0321 32%,transparent 67%),
+      linear-gradient(90deg,#09041bbd,transparent);
+  }
+  .scene { padding: 5.75rem 5% 1.5rem; min-height: 0; }
+  .art { width: min(62vw,19rem); top: 5.5rem; right: 1%; }
+  .copy { padding-top: min(43vw,13rem); }
+  .copy h1 { font-size: min(10.9vw,3.7rem); }
+  .action a { padding-inline: 1rem; width: min(100%,22rem); }
+  .bottom { flex-direction: column; align-items: stretch; }
+  .lane { flex: auto; }
+}

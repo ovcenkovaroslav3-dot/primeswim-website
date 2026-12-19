@@ -39,7 +39,7 @@ export function RichText({ text }: { text: string }) {
         'font-medium text-brand-600 link-draw underline-offset-4 hover:text-brand-500 dark:text-brand-200';
       if (href.startsWith('/')) {
         return (
-          <Link key={index} href={href} className={className}>
+          <Link key={index} prefetch={false} href={href} className={className}>
             {label}
           </Link>
         );

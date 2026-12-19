@@ -106,6 +106,7 @@ function RedirectStub({ target }: { target: BlogArticle }) {
         <p className="mt-6 leading-relaxed text-ink-soft">
           Этот материал объединён с другим и теперь называется{' '}
           <Link
+            prefetch={false}
             href={href}
             className="font-medium text-brand-600 underline decoration-brand-300 underline-offset-4 hover:text-brand-500 dark:text-brand-200"
           >
@@ -199,6 +200,7 @@ export default async function BlogArticlePage({
           </time>
           {' · Автор — '}
           <Link
+            prefetch={false}
             href="/trener/"
             className="font-medium text-brand-600 underline decoration-brand-300 underline-offset-4 transition-colors hover:text-brand-500 dark:text-brand-200"
           >
@@ -284,6 +286,7 @@ export default async function BlogArticlePage({
               {related.map((item) => (
                 <li key={item.slug}>
                   <Link
+                    prefetch={false}
                     href={`/blog/${item.slug}/`}
                     className="group block rounded-card border border-hairline bg-surface-alt px-6 py-4 transition-colors hover:border-brand-300"
                   >
@@ -300,6 +303,7 @@ export default async function BlogArticlePage({
             <p className="mt-6 text-sm leading-relaxed text-ink-soft">
               Хотите попробовать сами? Выберите время в{' '}
               <Link
+                prefetch={false}
                 href="/raspisanie/"
                 className="font-medium text-brand-600 link-draw underline-offset-4 hover:text-brand-500 dark:text-brand-200"
               >
@@ -307,6 +311,7 @@ export default async function BlogArticlePage({
               </Link>{' '}
               и посмотрите{' '}
               <Link
+                prefetch={false}
                 href="/price/"
                 className="font-medium text-brand-600 link-draw underline-offset-4 hover:text-brand-500 dark:text-brand-200"
               >
@@ -321,6 +326,7 @@ export default async function BlogArticlePage({
           <p className="text-sm leading-relaxed text-ink-soft">
             Автор статьи —{' '}
             <Link
+              prefetch={false}
               href="/trener/"
               className="font-medium text-brand-600 link-draw underline-offset-4 hover:text-brand-500 dark:text-brand-200"
             >

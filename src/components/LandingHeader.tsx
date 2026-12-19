@@ -15,10 +15,10 @@ import { contacts } from '@/content/contacts';
 */
 export function LandingHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-hairline bg-surface/95 backdrop-blur">
+    <header className="ocean-header trial-header sticky top-0 z-50 h-0">
       <div className="mx-auto flex w-full max-w-[75rem] items-center gap-3 px-4 py-3 sm:px-6">
         <Link href="/" className="inline-flex min-h-11 min-w-0 items-center">
-          <Logo mark="wide" />
+          <Logo inverted mark="always" />
           <span className="sr-only"> — на главную страницу</span>
         </Link>
 

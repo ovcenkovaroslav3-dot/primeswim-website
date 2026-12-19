@@ -38,7 +38,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
     <>
       <JsonLd data={breadcrumbList} />
-      <nav aria-label="Хлебные крошки" className="mb-8">
+      <nav aria-label="Хлебные крошки" className="ocean-trail">
         <ol className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
           {items.map((item, index) => {
             const isLast = index === items.length - 1;
@@ -47,6 +47,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
               <li key={item.label} className="flex items-center gap-2">
                 {item.href && !isLast ? (
                   <Link
+                    prefetch={false}
                     href={item.href}
                     /*
                       Зона нажатия 32 px вместо 20: строчная высота ссылки в

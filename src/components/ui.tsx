@@ -60,6 +60,11 @@ export function ButtonLink({
 } & Omit<ComponentProps<'a'>, 'href'>) {
   const classes = buttonClass(variant, size, className);
 
+  // Для якоря в текущем документе не нужна предзагрузка маршрута Next.
+  if (!external && href.startsWith('#')) {
+    return <a href={href} className={classes} {...rest}>{children}</a>;
+  }
+
   if (external) {
     return (
       <a
@@ -75,7 +80,7 @@ export function ButtonLink({
   }
 
   return (
-    <Link href={href} className={classes} {...rest}>
+    <Link href={href} prefetch={false} className={classes} {...rest}>
       {children}
     </Link>
   );
@@ -162,7 +167,7 @@ export function SectionHeading({
 
   return (
     // появление задано здесь, чтобы не повторять класс в каждой секции
-    <div className={`reveal max-w-3xl ${alignment}`.trim()}>
+    <div className={Heading === 'h1' ? 'ocean-intro' : `reveal max-w-3xl ${alignment}`.trim()}>
       {eyebrow ? (
         <p className="mb-4 text-xs font-medium tracking-[0.2em] text-ink-muted uppercase">
           {eyebrow}

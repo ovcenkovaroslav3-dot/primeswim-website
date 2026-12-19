@@ -35,22 +35,13 @@ import { proofPoints } from '@/content/method';
   кроме первого пункта: «Четыре стиля», «КМС по плаванию», «Старты и
   разряды» — это фразы, наряженные в статистику.
 
-  Теперь пункт — одна строка: утверждение белым, уточнение через тире
-  приглушённым. Разделители вертикальные на десктопе и горизонтальные на
-  телефоне: они и делают из блока полосу.
-
-  Цена замерена: 130 → 142 px на десктопе (последний пункт длиннее прочих
-  и переносится в три строки, по нему и встаёт высота ряда) и 225 → 298 на
-  телефоне — четыре строки вместо двух колонок. На телефоне это дороже
-  всего, и это осознанно: в две колонки утверждение такой длины ломается
-  на пять строк по 20 символов, то есть перестаёт читаться за один взгляд,
-  ради чего полоса и стоит.
+  В Deep Ocean выделяем факт лаймовым, пояснение оставляем на следующей строке.
 */
 export function ProofStrip() {
   return (
     <section
       aria-label="Коротко о школе"
-      className="on-dark bg-abyss-900 px-4 py-8 text-white sm:px-6 sm:py-10"
+      className="on-dark overflow-hidden rounded-b-[50%_2.5rem] bg-abyss-900 px-4 pt-6 pb-16 text-white sm:px-6"
     >
       <ul className="mx-auto grid w-full max-w-6xl gap-y-4 lg:grid-cols-4 lg:gap-y-0">
         {proofPoints.map((point, i) => (
@@ -69,8 +60,8 @@ export function ProofStrip() {
             }`}
             style={{ ['--reveal-delay' as string]: `${i * 70}ms` }}
           >
-            <span className="font-medium text-white">{point.value}</span>
-            <span className="text-white/55"> — {point.label}</span>
+            <span className="block font-semibold text-lime-400">{point.value}</span>
+            <span className="mt-1 block text-white/80">{point.label}</span>
           </li>
         ))}
       </ul>
