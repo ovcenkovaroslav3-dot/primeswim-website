@@ -178,7 +178,7 @@ export const seo = {
  * Пересобрать при смене оффера или фирменных цветов.
  */
 export const ogImage = {
-  url: `${site.url}/media/brand/og-cover.jpg`,
+  url: `${site.url}/media/brand/og-cover-09.jpg`,
   width: 1200,
   height: 630,
   alt: 'PRIME SWIM — школа плавания в Химках: техника, уверенность, спортивный характер',
