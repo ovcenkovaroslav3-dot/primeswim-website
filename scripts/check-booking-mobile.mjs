@@ -516,7 +516,7 @@ async function checkCompetitionsNavigation(width) {
       for (let i = 10; i < 16; i++) {
         const path = await photos.nth(i).locator('source[type="image/avif"]').getAttribute('srcset');
         assert.equal(path, '/media/preview/competitions-rodina-2026/' + (i + 1) + '.avif');
-        assert.ok((await page.request.get(path)).ok(), 'Файл альбома загружается: ' + path);
+        assert.ok((await page.request.get(new URL(path, page.url()).href)).ok(), 'Файл альбома загружается: ' + path);
       }
     }
     await dialog.waitFor({ state: 'hidden' });
