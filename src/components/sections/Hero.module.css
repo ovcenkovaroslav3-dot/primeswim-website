@@ -96,10 +96,7 @@
   72% { filter: brightness(1.01); }
 }
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .art { z-index: 1; pointer-events: auto; }
-  .art[data-turned] img { animation: primiHeroTurn 1.5s ease-in-out 1; }
-  /* Декор не перехватывает ссылки, если текст и изображение пересекутся. */
-  .copy a { position: relative; z-index: 2; }
+  .art img { animation: primiHeroTurn 1.5s ease-in-out 1; }
 }
 .copy {
   position: relative;
