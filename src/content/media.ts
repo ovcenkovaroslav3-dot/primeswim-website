@@ -534,3 +534,11 @@ export const logo: MediaItem = {
   width: 1400,
   height: 1400,
 };
+
+/** Постер главной: один файл для карточки программы и видео шириной до 260 px. */
+export const homeCoachPoster: MediaItem = {
+  src: '/media/video/coach-intro-home-poster.jpg',
+  alt: coachIntroVideo.alt,
+  width: 540,
+  height: 960,
+};

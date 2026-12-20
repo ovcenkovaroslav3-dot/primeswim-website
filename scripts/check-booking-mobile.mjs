@@ -123,6 +123,47 @@ async function checkWeekendBooking(width) {
   }
 }
 
+
+async function checkHomeCoachMedia() {
+  const page = await browser.newPage({
+    ...devices['iPhone 13'],
+    viewport: { width: 390, height: 844 },
+    reducedMotion: 'reduce',
+  });
+  try {
+    await page.goto(base);
+    const avatar = page.locator('[data-goal="hero_coach"] img');
+    const preview = page.locator('section[aria-labelledby="coach-preview-title"]');
+    const video = preview.locator('video');
+    const poster = preview.locator('img');
+    const teaser = page.locator('#programs img');
+    await avatar.scrollIntoViewIfNeeded();
+    const avatarBox = await avatar.boundingBox();
+    assert.equal(avatarBox?.width, 44);
+    assert.equal(avatarBox?.height, 44);
+    await avatar.evaluate((img) => img.decode());
+    assert.match(await avatar.evaluate((img) => img.currentSrc), /ovchenkov-yaroslav-avatar\.avif$/);
+    assert.equal(await avatar.evaluate((img) => img.naturalWidth), 132);
+
+    for (const image of [teaser, poster]) {
+      await image.scrollIntoViewIfNeeded();
+      await image.evaluate((img) => img.decode());
+      assert.match(await image.evaluate((img) => img.currentSrc), /coach-intro-home-poster\.avif$/);
+      assert.equal(await image.evaluate((img) => img.naturalWidth), 540);
+    }
+    const posterBox = await poster.boundingBox();
+    assert.ok(posterBox && Math.abs(posterBox.height / posterBox.width - 16 / 9) < 0.01);
+    assert.equal(await video.getAttribute('preload'), 'none');
+    assert.equal(await video.getAttribute('src'), '/media/video/coach-intro.mp4');
+
+    await page.goto(base + '/trener/');
+    await page.locator('video[src="/media/video/coach-intro.mp4"]').waitFor({ state: 'attached' });
+    assert.equal(await page.locator('img[src="/media/video/coach-intro-poster.jpg"]').count(), 1);
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkHomeBooking() {
   const page = await browser.newPage({
     ...devices['iPhone 13'],
@@ -460,6 +501,7 @@ try {
   await checkItalicAccents();
   await checkWednesdayAvailable();
   await checkHomeBooking();
+  await checkHomeCoachMedia();
   for (const width of [320, 390, 1280]) await checkFirstLesson(width);
   for (const javaScriptEnabled of [true, false]) {
     await checkPoolBooking(javaScriptEnabled);

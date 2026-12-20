@@ -27,6 +27,7 @@ const coachYears = coaches[0]?.yearsExperience;
 const rub = (amount: number) => `${amount.toLocaleString('ru-RU')} ₽`;
 
 const coach = coaches[0];
+const avatar = coach?.avatar ?? coach?.photo;
 const coachNameParts = coach?.name.split(/\s+/).filter(Boolean) ?? [];
 const coachShortName =
   coachNameParts.length >= 3
@@ -75,10 +76,10 @@ export function Hero() {
               <span className="block text-white/80">{lowestSubscription.title}</span>
             </Link>
           )}
-          {coach && (
+          {coach && avatar && (
             <Link prefetch={false} href="/trener/" data-goal="hero_coach" className="group mt-6 flex w-fit items-center gap-3">
               <span className="size-11 shrink-0 overflow-hidden rounded-full [&>picture]:size-full">
-                <Picture src={coach.photo.src} alt="" width={coach.photo.width} height={coach.photo.height}
+                <Picture src={avatar.src} alt="" width={avatar.width} height={avatar.height}
                   sizes="44px" className="size-full object-cover object-[50%_20%]" />
               </span>
               <span className="text-sm text-white/85">

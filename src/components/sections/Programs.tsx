@@ -2,7 +2,7 @@ import { ProgramBookButton } from '../ProgramBookButton';
 import { ArrowIcon, ArrowLink, Section } from '../ui';
 import { programs } from '@/content/programs';
 import { Picture } from '../Picture';
-import { coachIntroVideo } from '@/content/media';
+import { homeCoachPoster } from '@/content/media';
 import Link from 'next/link';
 
 export function Programs() {
@@ -24,10 +24,10 @@ export function Programs() {
 
         <div className="flex min-w-0 items-center gap-4 rounded-inset border border-hairline bg-surface p-3">
           <Picture
-            src={coachIntroVideo.poster}
-            alt={coachIntroVideo.alt}
-            width={coachIntroVideo.width}
-            height={coachIntroVideo.height}
+            src={homeCoachPoster.src}
+            alt={homeCoachPoster.alt}
+            width={homeCoachPoster.width}
+            height={homeCoachPoster.height}
             sizes="80px"
             className="h-24 w-20 rounded-inset object-cover object-[50%_76%]"
           />

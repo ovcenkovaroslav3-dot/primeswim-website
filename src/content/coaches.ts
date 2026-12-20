@@ -20,6 +20,7 @@ export type Coach = {
    * родителей. Учебное заведение и специальность не указываем — данных нет.
    */
   education: string;
+  avatar?: { src: string; alt: string; width: number; height: number };
   photo: {
     src: string;
     alt: string;
@@ -76,6 +77,8 @@ export const coaches: Coach[] = [
       // подтверждено владельцем. «И взрослых» здесь обещало то, чего не делаем.
       'Занятия для детей от 7 лет',
     ],
+    // Копия для 44 px на главной, с запасом до DPR 3.
+    avatar: { src: '/media/coaches/ovchenkov-yaroslav-avatar.jpg', alt: '', width: 132, height: 134 },
     photo: {
       src: '/media/coaches/ovchenkov-yaroslav.jpg',
       alt: 'Ярослав Сергеевич Овченков — тренер и основатель школы плавания PRIME SWIM, на фоне бассейна',

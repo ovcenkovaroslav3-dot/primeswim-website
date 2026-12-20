@@ -1,5 +1,5 @@
 import { coaches } from '@/content/coaches';
-import { coachIntroVideo } from '@/content/media';
+import { coachIntroVideo, type MediaItem } from '@/content/media';
 import { ArrowLink } from '../ui';
 import { VideoCard } from '../VideoCard';
 
@@ -17,7 +17,7 @@ import { VideoCard } from '../VideoCard';
   Фон тёмный, как и на самой странице тренера: цифра стажа лаймом по
   толще читается раньше любого текста, ради этого блок и тёмный.
 */
-export function CoachPreview() {
+export function CoachPreview({ poster }: { poster?: MediaItem } = {}) {
   const coach = coaches[0];
   if (!coach) return null;
 
@@ -54,7 +54,8 @@ export function CoachPreview() {
           <VideoCard
             goal="play_coach_video"
             src={coachIntroVideo.src}
-            poster={coachIntroVideo.poster}
+            poster={poster?.src ?? coachIntroVideo.poster}
+            posterSize={poster}
             label={coachIntroVideo.alt}
             width={coachIntroVideo.width}
             height={coachIntroVideo.height}
