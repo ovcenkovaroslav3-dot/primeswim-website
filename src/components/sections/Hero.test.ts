@@ -9,12 +9,12 @@ test('цена абонемента на первом экране указан�
   assert.ok(source.includes('Пробное: 45 минут · {rub(trialPrice)}'), 'Цена пробного указана отдельно');
 });
 
-test('Прайми 07: отдельные прозрачные форматы и ограничение веса', () => {
+test('Прайми 09: отдельные прозрачные форматы и ограничение веса', () => {
   for (const [name, maxBytes] of [
-    ['praimi-turn.avif', 30_000],
-    ['praimi-turn.webp', 42_000],
-    ['praimi-turn-sm.avif', 14_000],
-    ['praimi-turn-sm.webp', 17_000],
+    ['praimi-09.avif', 30_000],
+    ['praimi-09.webp', 42_000],
+    ['praimi-09-sm.avif', 14_000],
+    ['praimi-09-sm.webp', 17_000],
   ] as const) {
     const file = new URL(`../../../public/media/mascot/${name}`, import.meta.url);
     assert.ok(statSync(file).size <= maxBytes, name);
