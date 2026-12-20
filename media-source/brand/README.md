@@ -10,9 +10,9 @@
            public/media/mascot/orca-3d.{webp,avif}      экраны от 768
            public/media/mascot/orca-3d-sm.{webp,avif}   телефоны
 
-    public/media/mascot/orca-3d.webp
+    public/media/mascot/praimi-09.webp
       └─ node scripts/make-og-cover.mjs
-           public/media/brand/og-cover.jpg    обложка ссылки в мессенджерах
+           public/media/brand/og-cover-09.jpg    обложка ссылки в мессенджерах
 
     public/media/mascot/orca-3d.webp + src/content/contacts.ts
       └─ node scripts/make-channel-cover.mjs

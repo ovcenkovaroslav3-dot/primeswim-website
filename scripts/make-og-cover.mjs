@@ -1,5 +1,5 @@
 /**
- * Обложка ссылки для соцсетей и мессенджеров: public/media/brand/og-cover.jpg.
+ * Обложка ссылки для соцсетей и мессенджеров: public/media/brand/og-cover-09.jpg.
  *
  * Это первое, что видит человек, когда ссылку на школу присылают в Telegram,
  * MAX или ВКонтакте, — раньше самого сайта. Поэтому карточка собирается из тех
@@ -24,26 +24,14 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 
-const OUT = 'public/media/brand/og-cover.jpg';
+const OUT = 'public/media/brand/og-cover-09.jpg';
 const WIDTH = 1200;
 const HEIGHT = 630;
 
-/*
-  НА ОБЛОЖКЕ СТОИТ САМА ПРАЙМИ, А НЕ ПЛОСКИЙ ЗНАК.
-
-  Это единственное место за пределами первого экрана, где объёмный рендер
-  уместнее вектора, и причина та же, по которой он вообще существует: обложку
-  показывают крупно — в ленте Telegram, в MAX, в предпросмотре ВКонтакте, —
-  и там плоский силуэт выглядел бы схемой. Правило «рендер только на первом
-  экране» касается страниц сайта; обложка — не страница.
-
-  Файл берётся тот же, что отдаётся сайту, и вшивается как data-URI: браузер
-  Playwright открывает страницу из строки, внешних путей у неё нет. Поэтому
-  обложку надо пересобирать после смены талисмана — сама она не обновится.
-*/
+// Используем тот же рисунок, что на первом экране главной.
 const mascot =
   'data:image/webp;base64,' +
-  (await readFile('public/media/mascot/orca-3d.webp')).toString('base64');
+  (await readFile('public/media/mascot/praimi-09.webp')).toString('base64');
 
 const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,7 +47,7 @@ const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8">
   .glow-b{position:absolute;width:620px;height:620px;left:-200px;bottom:-320px;border-radius:50%;
           background:radial-gradient(circle,rgba(79,1,123,.75),transparent 64%)}
   /* фигура целиком в кадре: обрезанная читается пятном, а не косаткой */
-  .orca{position:absolute;right:8px;top:74px;width:470px;
+  .orca{position:absolute;right:38px;top:147px;width:525px;
         filter:drop-shadow(0 30px 56px rgba(0,0,0,.6))}
   .wrap{position:relative;padding:62px 64px;height:100%;display:flex;flex-direction:column;justify-content:space-between}
   .kicker{font-size:19px;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.55);font-weight:500}
@@ -87,7 +75,9 @@ const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8">
   </div>
 </body></html>`;
 
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch(
+  process.env.SHOT_EXECUTABLE ? { executablePath: process.env.SHOT_EXECUTABLE } : { channel: 'chrome' },
+);
 const page = await browser.newPage({
   viewport: { width: WIDTH, height: HEIGHT },
   deviceScaleFactor: 2,

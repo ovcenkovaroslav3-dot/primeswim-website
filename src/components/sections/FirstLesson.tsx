@@ -1,5 +1,5 @@
 import { loraItalic } from '@/lib/accent-font';
-import imageLoader from '@/lib/image-loader';
+import { PraimiSmall } from '../PraimiSmall';
 import { ArrowLink, ButtonLink } from '../ui';
 
 const steps = [
@@ -46,10 +46,7 @@ export function FirstLesson() {
         </ol>
 
         <div className="mt-5 flex items-center gap-2.5 rounded-inset bg-brand-600/5 px-3 py-2.5 sm:gap-4 sm:px-4">
-          <picture className="block w-12 shrink-0 sm:w-16">
-            <source type="image/avif" srcSet={imageLoader({ src: '/media/mascot/orca-3d-sm.avif' })} />
-            <img src={imageLoader({ src: '/media/mascot/orca-3d-sm.webp' })} alt="" width={760} height={760} loading="lazy" decoding="async" className="block h-auto w-full" />
-          </picture>
+          <PraimiSmall className="block w-12 shrink-0 sm:w-16" />
           <div className="min-w-0">
             <p className="text-sm font-semibold text-brand-600 sm:text-base">На пробное справка не обязательна.</p>
             <p className="mt-0.5 text-sm leading-snug text-ink-soft">Для дальнейших занятий пришлите справку от педиатра администратору в чат.</p>
