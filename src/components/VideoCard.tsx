@@ -40,6 +40,7 @@ import { Picture } from './Picture';
 export function VideoCard({
   src,
   poster,
+  posterSize,
   label,
   width,
   height,
@@ -48,6 +49,7 @@ export function VideoCard({
 }: {
   src: string;
   poster: string;
+  posterSize?: { width: number; height: number };
   /** Что в ролике — уходит и в кнопку, и в имя самого <video>. */
   label: string;
   width: number;
@@ -94,8 +96,8 @@ export function VideoCard({
           <Picture
             src={poster}
             alt={label}
-            width={width}
-            height={height}
+            width={posterSize?.width ?? width}
+            height={posterSize?.height ?? height}
             className="block h-full w-full object-cover"
           />
         </div>
