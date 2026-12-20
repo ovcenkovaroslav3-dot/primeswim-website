@@ -19,8 +19,9 @@ const bubbles = [
 ];
 
 // Цена здесь берётся из действующего тарифа, а не дублируется в тексте.
-const perLessonPrices = prices.filter((price) => price.unit).map((price) => price.amount);
-const fromPrice = perLessonPrices.length ? Math.min(...perLessonPrices) : null;
+const lowestSubscription = prices
+  .filter((price) => price.monthLessons && price.unit)
+  .sort((first, second) => first.amount - second.amount)[0];
 const trialPrice = prices.find((price) => price.id === 'trial')?.amount ?? null;
 const coachYears = coaches[0]?.yearsExperience;
 const rub = (amount: number) => `${amount.toLocaleString('ru-RU')} ₽`;
@@ -66,8 +67,14 @@ export function Hero() {
               className="lift glow-accent inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-lime-400 px-6 text-center font-bold text-abyss-950 hover:bg-lime-300">
               Выбрать время пробного <span aria-hidden="true">↗</span>
             </Link>
-            {trialPrice ? <p>45 минут · {rub(trialPrice)}</p> : null}
+            {trialPrice ? <p>Пробное: 45 минут · {rub(trialPrice)}</p> : null}
           </div>
+          {lowestSubscription && (
+            <Link prefetch={false} href="/price/" className="mt-3 inline-block text-sm text-white underline-offset-4 hover:underline">
+              От {rub(lowestSubscription.amount)} за занятие по абонементу
+              <span className="block text-white/80">{lowestSubscription.title}</span>
+            </Link>
+          )}
           {coach && (
             <Link prefetch={false} href="/trener/" data-goal="hero_coach" className="group mt-6 flex w-fit items-center gap-3">
               <span className="size-11 shrink-0 overflow-hidden rounded-full [&>picture]:size-full">
@@ -85,7 +92,6 @@ export function Hero() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             <strong>Новый набор</strong><EnrollmentLinks dark />
             <Link prefetch={false} href="/raspisanie/" data-goal="cta_schedule" className="underline underline-offset-4">Расписание занятий</Link>
-            {fromPrice ? <Link prefetch={false} href="/price/" className="hover:underline">От {rub(fromPrice)} за занятие в абонементе</Link> : null}
           </div>
           <div aria-hidden="true" className={styles.lane}>
             {[0,5,10,15,20,25].map(m => <span key={m}>{m} м</span>)}
