@@ -27,8 +27,8 @@ export function HeroPrimi({ className }: { className: string }) {
         <img
           src={mascot('praimi-turn-sm.webp')}
           alt=""
-          width={768}
-          height={512}
+          width={960}
+          height={640}
           decoding="async"
           fetchPriority="high"
           className="block h-auto w-full select-none"
