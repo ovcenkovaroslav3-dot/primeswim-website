@@ -44,12 +44,19 @@ export default function PoolPage() {
         introAction={
           <div className="mt-6">
             <p className="max-w-[62ch] text-sm leading-relaxed text-white/80">
-              Пробное для детей от 7 лет: 45 минут{trialPrice ? `, ${trialPrice} ₽` : ''}.
-              {' '}Свободное место подтвердит администратор.
+              PRIME SWIM проводит занятия по плаванию для детей от 7 лет в бассейне МГИК
+              в микрорайоне Левобережный (Химки). Тренировки проходят по будням вечером и в выходные.
+              Пробное занятие длится 45 минут{trialPrice ? ` и стоит ${trialPrice} ₽` : ''}.
+              {' '}Выберите удобное время: место подтвердит администратор.
             </p>
-            <ButtonLink href="#booking" className="mt-3 max-w-full">
-              Выбрать время пробного
-            </ButtonLink>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <ButtonLink href="#booking" className="max-w-full">
+                Выбрать время пробного
+              </ButtonLink>
+              <ButtonLink href="/raspisanie/" variant="outline" className="max-w-full">
+                Смотреть расписание
+              </ButtonLink>
+            </div>
           </div>
         }
       />

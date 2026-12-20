@@ -238,7 +238,16 @@ async function checkPoolBooking(javaScriptEnabled) {
   });
   try {
     await page.goto(base + '/bassein/');
-    const link = page.locator('#pool').getByRole('link', {
+    assert.match(await page.title(), /^Бассейн МГИК: детское плавание в Левобережном/);
+    assert.match(await page.locator('meta[name="description"]').getAttribute('content'), /от 7 лет.*Расписание.*пробное/);
+    const canonical = page.locator('link[rel="canonical"]');
+    assert.equal(await canonical.count(), 1);
+    assert.equal(new URL(await canonical.getAttribute('href')).pathname, '/bassein/');
+    const pool = page.locator('#pool');
+    const schedule = pool.getByRole('link', { name: 'Смотреть расписание', exact: true });
+    assert.equal(await schedule.getAttribute('href'), '/raspisanie/');
+    assert.match(await pool.innerText(), /от 7 лет.*по будням вечером и в выходные/);
+    const link = pool.getByRole('link', {
       name: 'Выбрать время пробного', exact: true,
     });
     const box = await link.boundingBox();
