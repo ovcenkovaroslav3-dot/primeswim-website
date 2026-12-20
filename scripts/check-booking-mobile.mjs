@@ -134,7 +134,12 @@ async function checkHomeBooking() {
     const hero = page.getByRole('region', { name: 'Плавание для детей от 7 лет в бассейне МГИК' });
     assert.match(await hero.innerText(), /Химки/);
     const link = hero.getByRole('link', { name: 'Выбрать время пробного', exact: true });
-    const fee = hero.getByText(/45 минут · 1\s+100 ₽/u);
+    const fee = hero.getByText(/Пробное: 45 минут · 1\s+100 ₽/u);
+    const subscription = hero.getByRole('link', { name: /От 850 ₽ за занятие по абонементу.*2 и более раз в неделю/ });
+    assert.equal(await subscription.getAttribute('href'), '/price/');
+    const subscriptionBox = await subscription.boundingBox();
+    assert.ok(subscriptionBox && subscriptionBox.y >= 0 && subscriptionBox.y + subscriptionBox.height <= 844,
+      'Условие для цены абонемента видно на первом экране iPhone 13');
     assert.equal(await link.getAttribute('href'), '#booking');
     assert.equal(await link.getAttribute('data-goal'), 'cta_booking');
     const buttonBox = await link.boundingBox();
