@@ -29,9 +29,9 @@ export function RodinaOrcas() {
       className="pointer-events-none block size-16 shrink-0 md:size-36"
       onAnimationEnd={(event) => event.currentTarget.classList.remove(styles.swim)}
     >
-      <source type="image/avif" srcSet={imageLoader({ src: '/media/mascot/rodina-orcas.avif' })} />
+      <source type="image/avif" srcSet={imageLoader({ src: '/media/mascot/rodina-orcas-09.avif' })} />
       <img
-        src={imageLoader({ src: '/media/mascot/rodina-orcas.webp' })}
+        src={imageLoader({ src: '/media/mascot/rodina-orcas-09.webp' })}
         alt=""
         width={288}
         height={288}
