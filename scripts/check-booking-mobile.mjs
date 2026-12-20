@@ -147,7 +147,7 @@ async function checkHeroPrimi({ width, mobile, reducedMotion }) {
     assert.ok(box && box.y >= 0 && box.y + box.height <= 844, 'CTA не ушла с первого экрана');
     await image.evaluate((img) => img.decode());
     const src = await image.evaluate((img) => img.currentSrc);
-    assert.ok(src.endsWith(mobile ? '/praimi-turn-sm.avif' : '/praimi-turn.avif'), src);
+    assert.ok(src.endsWith(mobile ? '/praimi-09-sm.avif' : '/praimi-09.avif'), src);
     assert.equal(await image.getAttribute('alt'), '');
     const shouldAnimate = !mobile && reducedMotion === 'no-preference';
     const css = await image.evaluate((img) => {
@@ -176,7 +176,7 @@ async function checkHeroPrimi({ width, mobile, reducedMotion }) {
       mkdirSync(process.env.PRIMI_PREVIEW_DIR, { recursive: true });
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({
-        path: join(process.env.PRIMI_PREVIEW_DIR, mobile ? 'PRIME-SWIM-Primi07-mobile.png' : 'PRIME-SWIM-Primi07-desktop.png'),
+        path: join(process.env.PRIMI_PREVIEW_DIR, mobile ? 'PRIME-SWIM-Primi09-mobile.png' : 'PRIME-SWIM-Primi09-desktop.png'),
         animations: 'disabled',
       });
     }
