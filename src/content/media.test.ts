@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
   coachIntroVideo,
+  homeCoachPoster,
   galleryVideos,
   rodinaCompetitionVideo,
   heroImage,
@@ -62,7 +63,8 @@ const sets: Record<string, MediaItem[]> = {
   venuePreviewImages,
   galleryGridImages,
   galleryHighlights,
-  coachPhotos: coaches.map((coach) => coach.photo),
+  coachPhotos: coaches.flatMap((coach) => coach.avatar ? [coach.photo, coach.avatar] : [coach.photo]),
+  homeCoachPoster: [homeCoachPoster],
   /*
     Постеры роликов. Раньше они уходили атрибутом `poster` и через Picture не
     проходили — теперь проходят, а значит подчиняются тому же правилу: нет
@@ -102,3 +104,14 @@ for (const [name, items] of Object.entries(sets)) {
     assert.deepEqual(missing, [], `нет файла: ${missing.join(', ')}`);
   });
 }
+
+test('компактные изображения главной соблюдают сетевой бюджет', () => {
+  const assets = [
+    [coaches[0].avatar!.src, 4_000, 7_000],
+    [homeCoachPoster.src, 27_000, 65_000],
+  ] as const;
+  for (const [src, avifLimit, jpegLimit] of assets) {
+    assert.ok(statSync(join(PUBLIC, src.replace(/\.jpe?g$/i, '.avif'))).size <= avifLimit, src);
+    assert.ok(statSync(join(PUBLIC, src)).size <= jpegLimit, src);
+  }
+});
