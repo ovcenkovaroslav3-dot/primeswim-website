@@ -149,11 +149,12 @@ async function checkHeroPrimi({ width, mobile, reducedMotion }) {
     });
     assert.equal(await image.evaluate((img) => img.getAnimations().length), 0, 'До жеста косатка статична');
     const before = await image.evaluate((img) => getComputedStyle(img).transform);
-    if (mobile) {
-      await image.tap();
-    } else {
-      await art.hover();
-    }
+    const imageBox = await image.boundingBox();
+    assert.ok(imageBox);
+    const x = imageBox.x + imageBox.width / 2;
+    const y = imageBox.y + imageBox.height / 2;
+    if (mobile) await page.touchscreen.tap(x, y);
+    else await page.mouse.move(x, y);
     if (!mobile && reducedMotion === 'no-preference') {
       await page.waitForFunction(() => document.querySelector('[data-hero-primi] img')?.dataset.turnCount === '1');
       const active = await image.evaluate((img) => img.getAnimations().find((anim) => anim.playState === 'running')
@@ -162,7 +163,7 @@ async function checkHeroPrimi({ width, mobile, reducedMotion }) {
       assert.equal(active?.duration, 1500);
       await page.waitForFunction(() => document.querySelector('[data-hero-primi] img')?.getAnimations().length === 0);
       await page.mouse.move(1, 1);
-      await art.hover();
+      await page.mouse.move(x, y);
     }
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.equal(await image.getAttribute('data-turn-count'), !mobile && reducedMotion === 'no-preference' ? '1' : '0');
