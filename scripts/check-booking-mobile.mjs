@@ -132,6 +132,12 @@ async function checkHeroPrimi({ width, mobile, reducedMotion }) {
     viewport: { width, height: 844 }, reducedMotion,
   });
   try {
+    await page.addInitScript(() => {
+      window.primiTurns = 0;
+      document.addEventListener('animationstart', (event) => {
+        if (event.target.matches?.('[data-hero-primi] img')) window.primiTurns++;
+      });
+    });
     await page.goto(base);
     const art = page.locator('[data-hero-primi]');
     const image = art.locator('img');
@@ -143,31 +149,28 @@ async function checkHeroPrimi({ width, mobile, reducedMotion }) {
     const src = await image.evaluate((img) => img.currentSrc);
     assert.ok(src.endsWith(mobile ? '/praimi-turn-sm.avif' : '/praimi-turn.avif'), src);
     assert.equal(await image.getAttribute('alt'), '');
-    await image.evaluate((img) => {
-      img.dataset.turnCount = '0';
-      img.addEventListener('animationstart', () => { img.dataset.turnCount = String(Number(img.dataset.turnCount) + 1); });
+    const shouldAnimate = !mobile && reducedMotion === 'no-preference';
+    const css = await image.evaluate((img) => {
+      const style = getComputedStyle(img);
+      return [style.animationName, style.animationDuration, style.animationIterationCount];
     });
-    assert.equal(await image.evaluate((img) => img.getAnimations().length), 0, 'До жеста косатка статична');
-    const before = await image.evaluate((img) => getComputedStyle(img).transform);
+    if (shouldAnimate) {
+      assert.match(css[0], /primiHeroTurn/);
+      assert.deepEqual(css.slice(1), ['1.5s', '1']);
+      await page.waitForFunction(() => window.primiTurns === 1);
+      await page.waitForFunction(() => document.querySelector('[data-hero-primi] img')?.getAnimations().length === 0);
+    } else {
+      assert.equal(css[0], 'none', 'На телефоне и при ограничении движения сразу статичный кадр');
+    }
     const imageBox = await image.boundingBox();
     assert.ok(imageBox);
     const x = imageBox.x + imageBox.width / 2;
     const y = imageBox.y + imageBox.height / 2;
     if (mobile) await page.touchscreen.tap(x, y);
     else await page.mouse.move(x, y);
-    if (!mobile && reducedMotion === 'no-preference') {
-      await page.waitForFunction(() => document.querySelector('[data-hero-primi] img')?.dataset.turnCount === '1');
-      const active = await image.evaluate((img) => img.getAnimations().find((anim) => anim.playState === 'running')
-        ?.effect.getTiming());
-      assert.equal(active?.iterations, 1);
-      assert.equal(active?.duration, 1500);
-      await page.waitForFunction(() => document.querySelector('[data-hero-primi] img')?.getAnimations().length === 0);
-      await page.mouse.move(1, 1);
-      await page.mouse.move(x, y);
-    }
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    assert.equal(await image.getAttribute('data-turn-count'), !mobile && reducedMotion === 'no-preference' ? '1' : '0');
-    assert.equal(await image.evaluate((img) => getComputedStyle(img).transform), before, 'Финальный кадр совпадает со статичным');
+    assert.equal(await page.evaluate(() => window.primiTurns), shouldAnimate ? 1 : 0);
+    assert.equal(await image.evaluate((img) => getComputedStyle(img).transform), 'none');
 
     if (process.env.PRIMI_PREVIEW_DIR && reducedMotion === 'no-preference') {
       mkdirSync(process.env.PRIMI_PREVIEW_DIR, { recursive: true });
