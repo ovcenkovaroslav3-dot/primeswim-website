@@ -1,3 +1,4 @@
+import { homeCoachPoster } from '@/content/media';
 import { Hero } from '@/components/sections/Hero';
 import { ProofStrip } from '@/components/sections/ProofStrip';
 import { Programs } from '@/components/sections/Programs';
@@ -66,7 +67,7 @@ export default function HomePage() {
       <ProofStrip />
       <Programs />
       <PlanPreview />
-      <CoachPreview />
+      <CoachPreview poster={homeCoachPoster} />
       <GalleryPreview />
       <Reviews accentReviewId="yandex-valentina-l" />
       <PoolPreview />
