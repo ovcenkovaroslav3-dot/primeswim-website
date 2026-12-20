@@ -2,7 +2,7 @@ import { EnrollmentLinks } from '../EnrollmentLinks';
 import Link from 'next/link';
 
 import { Picture } from '../Picture';
-import { MascotOrca } from '../MascotOrca';
+import { HeroPrimi } from './HeroPrimi';
 import { WaterScene } from '../WaterScene';
 import styles from './Hero.module.css';
 import { contacts } from '@/content/contacts';
@@ -49,9 +49,7 @@ export function Hero() {
         ))}
       </div>
       <div className={styles.scene}>
-        <div className={styles.art} aria-hidden="true">
-          <MascotOrca />
-        </div>
+        <HeroPrimi className={styles.art} />
         <div className={styles.copy}>
           <Link prefetch={false} href="/bassein/" className="inline-flex items-center gap-2 font-medium hover:underline">
             <svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true" className="fill-lime-400">

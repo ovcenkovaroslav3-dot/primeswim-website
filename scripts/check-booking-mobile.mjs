@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { chromium, devices } from 'playwright';
 
 const base = process.env.BASE_URL || 'http://localhost:3000';
@@ -123,6 +125,69 @@ async function checkWeekendBooking(width) {
   }
 }
 
+
+async function checkHeroPrimi({ width, mobile, reducedMotion }) {
+  const page = await browser.newPage({
+    ...(mobile ? devices['iPhone 13'] : {}),
+    viewport: { width, height: 844 }, reducedMotion,
+  });
+  try {
+    await page.addInitScript(() => {
+      window.primiTurns = 0;
+      document.addEventListener('animationstart', (event) => {
+        if (event.target.matches?.('[data-hero-primi] img')) window.primiTurns++;
+      });
+    });
+    await page.goto(base);
+    const art = page.locator('[data-hero-primi]');
+    const image = art.locator('img');
+    const cta = page.getByRole('region', { name: 'Плавание для детей от 7 лет в бассейне МГИК' })
+      .getByRole('link', { name: 'Выбрать время пробного', exact: true });
+    const box = await cta.boundingBox();
+    assert.ok(box && box.y >= 0 && box.y + box.height <= 844, 'CTA не ушла с первого экрана');
+    await image.evaluate((img) => img.decode());
+    const src = await image.evaluate((img) => img.currentSrc);
+    assert.ok(src.endsWith(mobile ? '/praimi-turn-sm.avif' : '/praimi-turn.avif'), src);
+    assert.equal(await image.getAttribute('alt'), '');
+    const shouldAnimate = !mobile && reducedMotion === 'no-preference';
+    const css = await image.evaluate((img) => {
+      const style = getComputedStyle(img);
+      return [style.animationName, style.animationDuration, style.animationIterationCount];
+    });
+    if (shouldAnimate) {
+      assert.match(css[0], /primiHeroTurn/);
+      assert.deepEqual(css.slice(1), ['1.5s', '1']);
+      await page.waitForFunction(() => window.primiTurns === 1);
+      await page.waitForFunction(() => document.querySelector('[data-hero-primi] img')?.getAnimations().length === 0);
+    } else {
+      assert.equal(css[0], 'none', 'На телефоне и при ограничении движения сразу статичный кадр');
+    }
+    const imageBox = await image.boundingBox();
+    assert.ok(imageBox);
+    const x = imageBox.x + imageBox.width / 2;
+    const y = imageBox.y + imageBox.height / 2;
+    if (mobile) await page.touchscreen.tap(x, y);
+    else await page.mouse.move(x, y);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await page.evaluate(() => window.primiTurns), shouldAnimate ? 1 : 0);
+    assert.equal(await image.evaluate((img) => getComputedStyle(img).transform), 'none');
+
+    if (process.env.PRIMI_PREVIEW_DIR && reducedMotion === 'no-preference') {
+      mkdirSync(process.env.PRIMI_PREVIEW_DIR, { recursive: true });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({
+        path: join(process.env.PRIMI_PREVIEW_DIR, mobile ? 'PRIME-SWIM-Primi07-mobile.png' : 'PRIME-SWIM-Primi07-desktop.png'),
+        animations: 'disabled',
+      });
+    }
+
+    await cta.click();
+    await page.waitForURL('**/#booking');
+    assert.ok(await page.locator('#booking select[name="slot"]').isVisible());
+  } finally {
+    await page.close();
+  }
+}
 
 async function checkHomeCoachMedia() {
   const page = await browser.newPage({
@@ -502,6 +567,9 @@ try {
   await checkWednesdayAvailable();
   await checkHomeBooking();
   await checkHomeCoachMedia();
+  await checkHeroPrimi({ width: 1280, mobile: false, reducedMotion: 'no-preference' });
+  await checkHeroPrimi({ width: 1280, mobile: false, reducedMotion: 'reduce' });
+  await checkHeroPrimi({ width: 390, mobile: true, reducedMotion: 'no-preference' });
   for (const width of [320, 390, 1280]) await checkFirstLesson(width);
   for (const javaScriptEnabled of [true, false]) {
     await checkPoolBooking(javaScriptEnabled);
