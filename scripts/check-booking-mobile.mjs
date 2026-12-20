@@ -509,6 +509,16 @@ async function checkCompetitionsNavigation(width) {
     await competitions.click();
     await page.waitForURL('**/sorevnovaniya/');
     await page.getByRole('heading', { level: 1, name: /Соревнования/i }).waitFor();
+    if (width === 390) {
+      const album = page.locator('#rodina-2026');
+      const photos = album.locator('ul > li picture');
+      assert.equal(await photos.count(), 16, 'Все 16 согласованных кадров в фотоальбоме');
+      for (let i = 10; i < 16; i++) {
+        const path = await photos.nth(i).locator('source[type="image/avif"]').getAttribute('srcset');
+        assert.equal(path, '/media/preview/competitions-rodina-2026/' + (i + 1) + '.avif');
+        assert.ok((await page.request.get(path)).ok(), 'Файл альбома загружается: ' + path);
+      }
+    }
     await dialog.waitFor({ state: 'hidden' });
     await page.waitForFunction(() => document.body.style.overflow !== 'hidden');
     if (width === 1024) {
