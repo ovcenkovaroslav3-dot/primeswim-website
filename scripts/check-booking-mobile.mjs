@@ -239,6 +239,11 @@ async function checkHomeBooking() {
     await page.goto(base);
     const hero = page.getByRole('region', { name: 'Плавание для детей от 7 лет в бассейне МГИК' });
     assert.match(await hero.innerText(), /Химки/);
+    assert.equal(await page.getByText('Новый набор', { exact: true }).count(), 0,
+      'На главной нет объявления и меток о новом наборе');
+    assert.equal(await hero.getByRole('link', { name: 'Расписание занятий', exact: true }).getAttribute('href'), '/raspisanie/');
+    assert.equal(await page.locator('#plan a[href="#booking-slot-tue-19-45"]').count(), 1,
+      'Время во вторник осталось доступно для записи на табло');
     const link = hero.getByRole('link', { name: 'Выбрать время пробного', exact: true });
     const fee = hero.getByText(/Пробное: 45 минут · 1\s+100 ₽/u);
     const subscription = hero.getByRole('link', { name: /От 850 ₽ за занятие по абонементу.*2 и более раз в неделю/ });
