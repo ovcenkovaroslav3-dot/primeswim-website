@@ -28,7 +28,7 @@ const formatter = new Intl.NumberFormat('ru-RU');
   ТАБЛО НЕДЕЛИ — 8 декабря 2026, по утверждённому владельцем прототипу.
   Расписание разложено по дорожкам: один день — одна дорожка, номер — порядок
   дня в неделе (content/schedule-lanes.ts). Каждое время — та же ссылка в
-  заявку, что у чипов «Новый набор» и на /raspisanie/ (SlotBookButton):
+  заявку, что и на /raspisanie/ (SlotBookButton):
   подставляет время в форму и считает pick_slot. У дорожки с одним временем
   нажимается вся дорожка; у пятницы два времени, и каждое — своя ссылка.
 
@@ -75,7 +75,7 @@ export function PlanPreview() {
               className="board-lane reveal-draw relative"
               style={{ ['--lane-i' as string]: lane.number - 1 }}
             >
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-3 py-4 sm:px-6 md:grid-cols-[2.5rem_minmax(0,1fr)_auto_auto] md:gap-x-6 md:py-5">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-3 py-4 sm:px-6 md:grid-cols-[2.5rem_minmax(0,1fr)_auto] md:gap-x-6 md:py-5">
                 <span aria-hidden="true" className="hidden text-[15px] leading-none font-light tabular-nums text-white/65 md:block">
                   {lane.number}
                 </span>
@@ -83,12 +83,7 @@ export function PlanPreview() {
                   <span className="block text-lg leading-tight font-medium md:text-xl">{lane.day}</span>
                   <span className="mt-1 block text-sm text-white/70">{lane.note}</span>
                 </span>
-                {lane.enrollment ? (
-                  <span className="col-start-1 row-start-2 mt-2.5 justify-self-start rounded-control bg-lime-400/12 px-2.5 py-2 text-[13px] leading-none font-semibold whitespace-nowrap text-lime-300 md:col-start-3 md:row-start-1 md:mt-0">
-                    Новый набор
-                  </span>
-                ) : null}
-                <span className="col-start-2 row-span-2 row-start-1 flex flex-col items-end gap-1 md:col-start-4 md:row-span-1 md:flex-row md:gap-4.5">
+                <span className="col-start-2 row-start-1 flex flex-col items-end gap-1 md:col-start-3 md:flex-row md:gap-4.5">
                   {lane.times.map((slot) => (
                     <SlotBookButton
                       key={slot.value}

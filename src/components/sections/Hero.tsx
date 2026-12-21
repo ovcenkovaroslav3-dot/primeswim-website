@@ -1,4 +1,3 @@
-import { EnrollmentLinks } from '../EnrollmentLinks';
 import Link from 'next/link';
 
 import { Picture } from '../Picture';
@@ -89,7 +88,6 @@ export function Hero() {
         </div>
         <div className={styles.bottom}>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-            <strong>Новый набор</strong><EnrollmentLinks dark />
             <Link prefetch={false} href="/raspisanie/" data-goal="cta_schedule" className="underline underline-offset-4">Расписание занятий</Link>
           </div>
           <div aria-hidden="true" className={styles.lane}>

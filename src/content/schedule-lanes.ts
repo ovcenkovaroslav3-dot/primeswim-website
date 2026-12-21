@@ -11,7 +11,7 @@ import { schedule, slotValue, type ScheduleSlot } from './schedule.ts';
 
   Значение и подпись каждого времени строятся тем же правилом, что и
   `slotOptions`: кнопка на табло ведёт в ту же запись `#booking-slot-…`, что и
-  чипы «Новый набор» на первом экране, и форма узнаёт выбор без перевода.
+  кнопки расписания, и форма узнаёт выбор без перевода.
 */
 export type LaneTime = {
   time: string;
