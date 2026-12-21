@@ -519,6 +519,24 @@ async function checkCompetitionsNavigation(width) {
         assert.ok((await page.request.get(new URL(path, page.url()).href)).ok(), 'Файл альбома загружается: ' + path);
       }
     }
+    if (width === 390 || desktop) {
+      const second = page.getByRole('region', { name: 'Вторая сессия', exact: true });
+      await second.getByRole('heading', { name: 'Вторая сессия', exact: true }).waitFor();
+      assert.equal(await second.getAttribute('id'), 'rodina-2026-session-2');
+      const photos = second.locator('ul > li picture');
+      assert.equal(await photos.count(), 11, 'Вторая сессия PRIME SWIM: ровно 11 кадров');
+      assert.ok(await second.getByText('Фото: Алла Добродеева').isVisible());
+      if (width === 390) {
+        for (let i = 0; i < 11; i++) {
+          const p = '/media/preview/competitions-rodina-2026-session-2/' + String(i + 1).padStart(2, '0');
+          const picture = photos.nth(i);
+          assert.equal(await picture.locator('source[type="image/avif"]').getAttribute('srcset'), p + '.avif');
+          assert.equal(await picture.locator('img').getAttribute('src'), p + '.jpg');
+          assert.equal(await picture.locator('img').getAttribute('loading'), 'lazy');
+          assert.ok((await page.request.get(new URL(p + '.avif', page.url()).href)).ok(), 'Файл загружается: ' + p);
+        }
+      }
+    }
     await dialog.waitFor({ state: 'hidden' });
     await page.waitForFunction(() => document.body.style.overflow !== 'hidden');
     if (width === 1024) {

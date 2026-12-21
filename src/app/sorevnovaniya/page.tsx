@@ -1,7 +1,7 @@
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { BlogTeaser } from '@/components/sections/BlogTeaser';
 import { FinalCta } from '@/components/sections/FinalCta';
-import { CompetitionRodinaAlbum } from '@/components/sections/CompetitionRodinaAlbum';
+import { CompetitionRodinaAlbum, CompetitionRodinaSession2Album } from '@/components/sections/CompetitionRodinaAlbum';
 import { Competitions } from '@/components/sections/Competitions';
 import { pageMetadata, seo } from '@/content/seo';
 
@@ -25,6 +25,7 @@ export default function CompetitionsPage() {
       <Competitions headingAs="h1" />
 
       <CompetitionRodinaAlbum />
+      <CompetitionRodinaSession2Album />
 
       <BlogTeaser
         title="О разрядах и первых стартах"
