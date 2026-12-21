@@ -97,3 +97,73 @@ export const competitionRodina2026Photos = [
     "height": 1080
   }
 ] as const;
+
+/** Вторая сессия: согласованные кадры без командного портрета SCS. */
+export const competitionRodina2026Session2Photos = [
+  {
+    "src": "/media/preview/competitions-rodina-2026-session-2/01.jpg",
+    "alt": "Участники второй сессии выстроились вдоль бассейна перед стартом",
+    "width": 1080,
+    "height": 721
+  },
+  {
+    "src": "/media/preview/competitions-rodina-2026-session-2/02.jpg",
+    "alt": "Пловцы прыгают со стартовых тумб в начале заплыва",
+    "width": 1080,
+    "height": 721
+  },
+  {
+    "src": "/media/preview/competitions-rodina-2026-session-2/03.jpg",
+    "alt": "Две дорожки с пловцами, вид сверху",
+    "width": 700,
+    "height": 1050
+  },
+  {
+    "src": "/media/preview/competitions-rodina-2026-session-2/04.jpg",
+    "alt": "Пловец в красной шапочке плывёт брассом",
+    "width": 1080,
+    "height": 721
+  },
+  {
+    "src": "/media/preview/competitions-rodina-2026-session-2/05.jpg",
+    "alt": "Участники подплывают к финишному бортику",
+    "width": 1080,
+    "height": 721
+  },
+  {
+    "src": "/media/preview/competitions-rodina-2026-session-2/06.jpg",
+    "alt": "Участнице соревнований вручают медаль",
+    "width": 700,
+    "height": 1050
+  },
+  {
+    "src": "/media/preview/competitions-rodina-2026-session-2/07.jpg",
+    "alt": "Призёры второй сессии на пьедестале",
+    "width": 1080,
+    "height": 721
+  },
+  {
+    "src": "/media/preview/competitions-rodina-2026-session-2/08.jpg",
+    "alt": "Дорожки большой ванны СК «Родина» перед заплывом",
+    "width": 700,
+    "height": 1050
+  },
+  {
+    "src": "/media/preview/competitions-rodina-2026-session-2/09.jpg",
+    "alt": "Два пловца на соседних дорожках",
+    "width": 1080,
+    "height": 721
+  },
+  {
+    "src": "/media/preview/competitions-rodina-2026-session-2/10.jpg",
+    "alt": "Участники второй сессии в воде у стартовых тумб",
+    "width": 1080,
+    "height": 721
+  },
+  {
+    "src": "/media/preview/competitions-rodina-2026-session-2/11.jpg",
+    "alt": "Участнице вручают медаль у пьедестала",
+    "width": 700,
+    "height": 1050
+  }
+] as const;
