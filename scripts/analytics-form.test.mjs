@@ -4,12 +4,15 @@ import { readFileSync } from 'node:fs';
 
 // Run only against a synthetic counter. No network requests or personal fields.
 process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID = 'synthetic-test';
-const { trackGoal, trackGoalOnce } = await import('../src/lib/analytics.ts');
+const { trackGoal, trackGoalOnce, beginFormSubmit } = await import('../src/lib/analytics.ts');
 
 function fixture(initialConsent, ready, callback = () => {}) {
   let consent = initialConsent;
   const calls = [];
+  const subscribers = new Set();
   const win = {
+    addEventListener: (kind, fn) => { if (kind === 'primeswim:analytics-consent-change') subscribers.add(fn); },
+    removeEventListener: (kind, fn) => { if (kind === 'primeswim:analytics-consent-change') subscribers.delete(fn); },
     localStorage: { getItem: () => consent },
   };
   const enable = () => {
@@ -20,7 +23,7 @@ function fixture(initialConsent, ready, callback = () => {}) {
   };
   if (ready) enable();
   globalThis.window = win;
-  return { calls, enable, setConsent: (value) => { consent = value; } };
+  return { calls, enable, setConsent: (value) => { consent = value; for (const notify of subscribers) notify(); } };
 }
 
 test('late consent: no event before consent; fresh interaction sends once', () => {
@@ -78,10 +81,49 @@ test('denial and counter exception never consume the one-time goal', () => {
 test('production form wiring: fresh valid submit marks start before POST, delivery only on success', () => {
   const source = readFileSync(new URL('../src/components/sections/LeadForm.tsx', import.meta.url), 'utf8');
   const submit = source.slice(source.indexOf('const onSubmit = '));
-  assert.match(submit, /if \(Object\.keys\(found\)\.length > 0\)[\s\S]*?return;[\s\S]*?markStarted\(\);[\s\S]*?await fetch\(endpoint,/);
-  assert.match(submit, /if \(response\.ok && data\?\.ok\) \{[\s\S]*?trackGoal\('lead_delivered'\);/);
-  assert.equal((source.match(/trackGoal\('lead_delivered'\)/g) || []).length, 1);
+  assert.match(submit, /if \(Object\.keys\(found\)\.length > 0\)[\s\S]*?return;[\s\S]*?beginFormSubmit\(formStarted\);[\s\S]*?await fetch\(endpoint,/);
+  assert.match(submit, /if \(response\.ok && data\?\.ok\) \{[\s\S]*?submitAnalytics\.delivered\(\);/);
+  assert.equal((source.match(/submitAnalytics\.delivered\(\)/g) || []).length, 1);
   assert.match(source, /trackGoalOnce\(formStarted, 'start_form'\)/);
   assert.match(source, /analyticsConsent !== 'granted'[\s\S]*?new IntersectionObserver/);
   assert.match(source, /entry\.isIntersecting\) && trackGoalOnce\(formViewed, 'view_form'\)/);
+});
+
+test('mock POST succeeds when counter becomes ready in flight, ordered exactly once', async () => {
+  const f = fixture('granted', false);
+  const flag = { current: false };
+  try {
+    const submit = beginFormSubmit(flag);
+    assert.deepEqual(f.calls, []);
+    const mockPost = async () => { f.enable(); return { ok: true }; };
+    if ((await mockPost()).ok) submit.delivered();
+    submit.stop();
+    assert.deepEqual(f.calls.map((a) => a[2]), ['start_form', 'lead_delivered']);
+    assert.ok(f.calls.every((a) => a[3] === undefined));
+  } finally { delete globalThis.window; }
+});
+
+test('mock POST failure has no delivery; revoked/re-granted consent is not replayed', async () => {
+  const f = fixture('granted', false);
+  try {
+    const failed = beginFormSubmit({ current: false });
+    const mockFailure = async () => ({ ok: false });
+    if ((await mockFailure()).ok) failed.delivered();
+    failed.stop();
+    assert.deepEqual(f.calls, []);
+    const revoked = beginFormSubmit({ current: false });
+    f.setConsent('denied');
+    f.setConsent('granted');
+    f.enable();
+    revoked.delivered();
+    revoked.stop();
+    assert.deepEqual(f.calls, []);
+    f.setConsent('denied');
+    const prior = beginFormSubmit({ current: false });
+    f.setConsent('granted');
+    prior.delivered();
+    prior.stop();
+    // The confirmed delivery is now consented; never invent its earlier start.
+    assert.deepEqual(f.calls.map((a) => a[2]), ['lead_delivered']);
+  } finally { delete globalThis.window; }
 });
