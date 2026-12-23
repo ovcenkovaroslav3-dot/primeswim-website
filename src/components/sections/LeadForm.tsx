@@ -20,7 +20,7 @@ import {
   type LeadErrors,
   type LeadValues,
 } from '@/lib/lead-schema';
-import { ANALYTICS_READY_EVENT, trackGoal, trackGoalOnce } from '@/lib/analytics';
+import { ANALYTICS_READY_EVENT, beginFormSubmit, trackGoalOnce } from '@/lib/analytics';
 import { BOOKING_EVENT, takePendingBooking, slotFragment, tariffFragment, programFragment, parseBookingFragment, type BookingPrefill } from '@/lib/booking';
 
 /*
@@ -323,7 +323,7 @@ export function LeadForm() {
     }
 
     // A fresh valid submit is also an interaction, including autofill.
-    markStarted();
+    const submitAnalytics = beginFormSubmit(formStarted);
     setStatus('sending');
     setFailure('');
 
@@ -352,7 +352,7 @@ export function LeadForm() {
         // сервер ответил и назвал её номер
         setTicket(typeof data.ticket === 'string' ? data.ticket : '');
         setStatus('sent');
-        trackGoal('lead_delivered');
+        submitAnalytics.delivered();
         return;
       }
 
@@ -380,6 +380,7 @@ export function LeadForm() {
       setStatus('failed');
     } finally {
       window.clearTimeout(timer);
+      submitAnalytics.stop();
     }
   };
 
