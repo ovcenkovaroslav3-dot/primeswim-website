@@ -114,16 +114,27 @@ declare global {
 export function trackGoal(
   goal: AnalyticsGoal,
   params?: Record<string, unknown>,
-): void {
-  if (typeof window === 'undefined') return;
-  if (readConsent() !== 'granted' || !metrikaId || typeof window.ym !== 'function') return;
+): boolean {
+  if (typeof window === 'undefined') return false;
+  if (readConsent() !== 'granted' || !metrikaId || typeof window.ym !== 'function') return false;
 
   try {
     window.ym(metrikaId, 'reachGoal', goal, params);
+    return true;
   } catch {
     // Сбой аналитики не должен ломать страницу для посетителя.
+    return false;
   }
 }
+
+/** Одноразовая цель: отметка только после передачи события счётчику. */
+export function trackGoalOnce(flag: { current: boolean }, goal: AnalyticsGoal): boolean {
+  if (!flag.current) flag.current = trackGoal(goal);
+  return flag.current;
+}
+
+/** Повторное наблюдение видимой формы при инициализации счётчика. */
+export const ANALYTICS_READY_EVENT = 'primeswim:analytics-ready';
 
 /**
  * Имя атрибута, которым размечаются отслеживаемые элементы.
