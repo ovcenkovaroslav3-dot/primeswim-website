@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { useHydrated } from '@/lib/consent';
+import { useConsent, useHydrated } from '@/lib/consent';
 
 import { PraimiSmall } from '../PraimiSmall';
 import { ArrowLink, buttonClass } from '../ui';
@@ -20,7 +20,7 @@ import {
   type LeadErrors,
   type LeadValues,
 } from '@/lib/lead-schema';
-import { trackGoal } from '@/lib/analytics';
+import { ANALYTICS_READY_EVENT, beginFormSubmit, trackGoalOnce } from '@/lib/analytics';
 import { BOOKING_EVENT, takePendingBooking, slotFragment, tariffFragment, programFragment, parseBookingFragment, type BookingPrefill } from '@/lib/booking';
 
 /*
@@ -111,6 +111,8 @@ function SummaryRow({ text, change, onChange }: { text: string; change: string; 
 
 export function LeadForm() {
   const hydrated = useHydrated();
+  const analyticsConsent = useConsent();
+  const formViewed = useRef(false);
   const [values, setValues] = useState<LeadValues>(emptyLeadValues);
   const [errors, setErrors] = useState<LeadErrors>({});
   const [status, setStatus] = useState<Status>('idle');
@@ -194,19 +196,28 @@ export function LeadForm() {
   */
   useEffect(() => {
     const node = formRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') return;
+    if (analyticsConsent !== 'granted' || formViewed.current || !node || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          trackGoal('view_form');
+        if (entries.some((entry) => entry.isIntersecting) && trackGoalOnce(formViewed, 'view_form')) {
           observer.disconnect();
         }
       },
       { threshold: 0.3 },
     );
+    // A new observation checks current visibility, not a pre-consent visit.
+    const reobserve = () => {
+      if (formViewed.current) return;
+      observer.disconnect();
+      observer.observe(node);
+    };
+    window.addEventListener(ANALYTICS_READY_EVENT, reobserve);
     observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      window.removeEventListener(ANALYTICS_READY_EVENT, reobserve);
+      observer.disconnect();
+    };
+  }, [analyticsConsent]);
 
   /*
     Успех заменяет форму целиком — и до этой правки не сообщал об этом никак.
@@ -242,9 +253,7 @@ export function LeadForm() {
   const requestId = useRef(makeRequestId());
 
   const markStarted = () => {
-    if (formStarted.current) return;
-    formStarted.current = true;
-    trackGoal('start_form');
+    trackGoalOnce(formStarted, 'start_form');
   };
 
   const set = <K extends keyof LeadValues>(key: K, value: LeadValues[K]) => {
@@ -313,6 +322,8 @@ export function LeadForm() {
       return;
     }
 
+    // A fresh valid submit is also an interaction, including autofill.
+    const submitAnalytics = beginFormSubmit(formStarted);
     setStatus('sending');
     setFailure('');
 
@@ -341,7 +352,7 @@ export function LeadForm() {
         // сервер ответил и назвал её номер
         setTicket(typeof data.ticket === 'string' ? data.ticket : '');
         setStatus('sent');
-        trackGoal('lead_delivered');
+        submitAnalytics.delivered();
         return;
       }
 
@@ -369,6 +380,7 @@ export function LeadForm() {
       setStatus('failed');
     } finally {
       window.clearTimeout(timer);
+      submitAnalytics.stop();
     }
   };
 

@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 
 import {
   GOAL_ATTRIBUTE,
+  ANALYTICS_READY_EVENT,
   metrikaId,
   isAnalyticsGoal,
   trackGoal,
@@ -73,6 +74,7 @@ export function Analytics() {
     }
     window.ym(metrikaId, 'hit', page, { referer });
     lastPage.current = page;
+    window.dispatchEvent(new Event(ANALYTICS_READY_EVENT));
   }, [consent, pathname, ready]);
 
   /*

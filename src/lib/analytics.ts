@@ -1,4 +1,4 @@
-import { readConsent } from './consent.ts';
+import { readConsent, subscribeConsent } from './consent.ts';
 
 /**
  * Точки подключения аналитики.
@@ -114,16 +114,48 @@ declare global {
 export function trackGoal(
   goal: AnalyticsGoal,
   params?: Record<string, unknown>,
-): void {
-  if (typeof window === 'undefined') return;
-  if (readConsent() !== 'granted' || !metrikaId || typeof window.ym !== 'function') return;
+): boolean {
+  if (typeof window === 'undefined') return false;
+  if (readConsent() !== 'granted' || !metrikaId || typeof window.ym !== 'function') return false;
 
   try {
     window.ym(metrikaId, 'reachGoal', goal, params);
+    return true;
   } catch {
     // Сбой аналитики не должен ломать страницу для посетителя.
+    return false;
   }
 }
+
+/** Одноразовая цель: отметка только после передачи события счётчику. */
+export function trackGoalOnce(flag: { current: boolean }, goal: AnalyticsGoal): boolean {
+  if (!flag.current) flag.current = trackGoal(goal);
+  return flag.current;
+}
+
+/**
+ * Analytics for one valid submission. A missed start can be retried at
+ * delivery only if consent was granted throughout that submission.
+ * No contact data or historic pre-consent interactions are retained.
+ */
+export function beginFormSubmit(flag: { current: boolean }) {
+  const hadConsent = readConsent() === 'granted';
+  let sameConsent = hadConsent;
+  // Any notification makes a retry unsafe, including revocation/re-grant.
+  const stop = hadConsent ? subscribeConsent(() => { sameConsent = false; }) : () => {};
+  trackGoalOnce(flag, 'start_form');
+  return {
+    delivered() {
+      if (sameConsent) trackGoalOnce(flag, 'start_form');
+      // After a consent change, do not record completion of an old consented submission.
+      if (!hadConsent || sameConsent) trackGoal('lead_delivered');
+    },
+    stop,
+  };
+}
+
+/** Повторное наблюдение видимой формы при инициализации счётчика. */
+export const ANALYTICS_READY_EVENT = 'primeswim:analytics-ready';
 
 /**
  * Имя атрибута, которым размечаются отслеживаемые элементы.
