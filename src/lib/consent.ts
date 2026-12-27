@@ -19,12 +19,15 @@ import { useSyncExternalStore } from 'react';
 export type ConsentValue = 'granted' | 'denied';
 
 const STORAGE_KEY = 'primeswim:analytics-consent';
+// A blocked storage write still applies to this document until reload.
+let sessionConsent: ConsentValue | null = null;
 
 export const CONSENT_EVENT = 'primeswim:analytics-consent-change';
 
 /** null — выбор ещё не сделан. */
 export function readConsent(): ConsentValue | null {
   if (typeof window === 'undefined') return null;
+  if (sessionConsent !== null) return sessionConsent;
 
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
@@ -40,8 +43,9 @@ export function writeConsent(value: ConsentValue): void {
 
   try {
     window.localStorage.setItem(STORAGE_KEY, value);
+    sessionConsent = null;
   } catch {
-    // не смогли запомнить — счётчик всё равно включим на эту сессию
+    sessionConsent = value;
   }
 
   window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: value }));
@@ -52,12 +56,17 @@ export function writeConsent(value: ConsentValue): void {
  * данный в одной вкладке, подхватывался в остальных открытых.
  */
 export function subscribeConsent(onChange: () => void): () => void {
+  function onStorage(event: StorageEvent) {
+    if (event.key !== STORAGE_KEY && event.key !== null) return;
+    sessionConsent = null;
+    onChange();
+  }
   window.addEventListener(CONSENT_EVENT, onChange);
-  window.addEventListener('storage', onChange);
+  window.addEventListener('storage', onStorage);
 
   return () => {
     window.removeEventListener(CONSENT_EVENT, onChange);
-    window.removeEventListener('storage', onChange);
+    window.removeEventListener('storage', onStorage);
   };
 }
 

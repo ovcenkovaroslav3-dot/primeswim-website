@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CookieSettings } from './CookieNotice';
 
 import { Logo } from './Logo';
 import { contacts } from '@/content/contacts';
@@ -53,6 +54,7 @@ export function LandingFooter() {
                 Согласие на обработку персональных данных
               </Link>
             </li>
+            <li><CookieSettings /></li>
           </ul>
         </div>
 

@@ -287,7 +287,7 @@ async function checkFirstLesson(width) {
     await heading.waitFor();
     assert.equal(await section.getByRole('listitem').count(), 3);
     assert.match(await section.innerText(), /Пробное оплачивается отдельно и не входит в абонемент/);
-    assert.match(await section.innerText(), /На пробное справка не обязательна/);
+    assert.match(await section.innerText(), /По опубликованным правилам МГИК нужна действующая справка/);
     assert.ok(await section.evaluate((el) => {
       const box = el.getBoundingClientRect();
       return [...el.querySelectorAll('h2, h3, p, a')].every((item) => {

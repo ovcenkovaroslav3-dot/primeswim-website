@@ -689,6 +689,7 @@ export function LeadForm() {
                 <label htmlFor="lead-note" className={labelClass}>Ответы подбора</label>
                 <textarea
                   id="lead-note"
+                  aria-describedby="lead-comment-medical"
                   value={note}
                   maxLength={240}
                   disabled={sending}
@@ -738,8 +739,8 @@ export function LeadForm() {
                 вопросы обсуждаются после обращения, — за пределами кода.
               */}
               <p id="lead-comment-medical" className="mt-2 text-sm text-ink-muted">
-                Не указывайте диагнозы и другие медицинские сведения. Медицинские
-                вопросы обсудим отдельно после обращения.
+                Не указывайте диагнозы, медицинские документы и другие сведения о здоровье.
+                Условия допуска уточните у администратора отдельно.
               </p>
               {errors.comment ? (
                 <p id="lead-comment-error" className="mt-2 text-sm text-red-700 dark:text-red-300">{errors.comment}</p>
