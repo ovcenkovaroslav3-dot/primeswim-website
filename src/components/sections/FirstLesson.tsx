@@ -48,8 +48,8 @@ export function FirstLesson() {
         <div className="mt-5 flex items-center gap-2.5 rounded-inset bg-brand-600/5 px-3 py-2.5 sm:gap-4 sm:px-4">
           <PraimiSmall className="block w-12 shrink-0 sm:w-16" />
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-brand-600 sm:text-base">На пробное справка не обязательна.</p>
-            <p className="mt-0.5 text-sm leading-snug text-ink-soft">Для дальнейших занятий пришлите справку от педиатра администратору в чат.</p>
+            <p className="text-sm font-semibold text-brand-600 sm:text-base">По опубликованным правилам МГИК нужна действующая справка.</p>
+            <p className="mt-0.5 text-sm leading-snug text-ink-soft">До первого занятия администратор уточнит актуальные требования МГИК к допуску и документам.</p>
           </div>
         </div>
 

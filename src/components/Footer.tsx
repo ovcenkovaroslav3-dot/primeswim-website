@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CookieSettings } from './CookieNotice';
 
 import { BookingLink } from './BookingLink';
 import { Logo } from './Logo';
@@ -205,6 +206,7 @@ export function Footer() {
                   Согласие на обработку персональных данных
                 </Link>
               </li>
+              <li><CookieSettings /></li>
             </ul>
           </div>
         </div>

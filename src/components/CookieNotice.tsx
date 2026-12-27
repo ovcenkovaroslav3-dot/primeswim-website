@@ -139,3 +139,20 @@ export function CookieNotice() {
     </div>
   );
 }
+
+/** Повторный выбор, доступный после любого ответа на баннер. */
+export function CookieSettings() {
+  const consent = useConsent();
+  const hydrated = useHydrated();
+
+  return (
+    <details className="text-white/80">
+      <summary className="min-h-11 cursor-pointer content-center pointer-fine:min-h-0 pointer-fine:py-1 hover:text-lime-300">Настройки cookie</summary>
+      <p className="mt-2" role="status">Аналитика: {consent === 'granted' ? 'включена' : consent === 'denied' ? 'выключена' : 'выбор не сделан'}</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button type="button" disabled={!hydrated} onClick={() => writeConsent('denied')} aria-pressed={consent === 'denied'} className="min-h-11 rounded-control border border-white/40 px-3 py-2 hover:text-lime-300">Без аналитики</button>
+        <button type="button" disabled={!hydrated} onClick={() => writeConsent('granted')} aria-pressed={consent === 'granted'} className="min-h-11 rounded-control border border-white/40 px-3 py-2 hover:text-lime-300">Принять аналитику</button>
+      </div>
+    </details>
+  );
+}
