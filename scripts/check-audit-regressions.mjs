@@ -52,19 +52,32 @@ try {
  await p.route('**/*',async route=>{
   if(route.request().method()!=='POST')return route.fallback();
   requests.push(route.request().postDataJSON());
-  await route.fulfill({status:requests.length===1?503:200,contentType:'application/json',body:JSON.stringify(requests.length===1?{ok:false,message:'LOCAL_TEST_RETRY'}:{ok:true,ticket:'LOCAL-TEST'})});
+  const reply = requests.length === 1 ? {status:503, body:{ok:false}}
+    : requests.length === 2 ? {status:409,body:{ok:false,code:'request_conflict'}}
+    : {status:200,body:{ok:true,ticket:'2812-1234'}};
+  await route.fulfill({status:reply.status,contentType:'application/json',body:JSON.stringify(reply.body)});
  });
  await p.locator('[name=name]').fill('Локальный тест');
  await p.locator('[name=phone]').fill('+79161234567');
  await p.locator('[name=age]').selectOption({index:2});
  await p.locator('[name=consent]').check();
  await p.locator('form button[type=submit]').click();
- await p.getByText('LOCAL_TEST_RETRY',{exact:true}).waitFor();
+ await p.getByText('Сервер не подтвердил доставку.',{exact:false}).waitFor();
  assert.equal(await p.locator('[name=name]').inputValue(),'Локальный тест');
  assert.equal(await p.evaluate(()=>window.auditCalls.filter(a=>a[1]==='reachGoal'&&a[2]==='lead_delivered').length),0);
  await p.locator('form button[type=submit]').click();
- await p.getByText('LOCAL-TEST',{exact:true}).waitFor();
+ await p.getByText('Ключ заявки не принят.',{exact:false}).waitFor();
  assert.equal(requests.length,2);assert.equal(requests[0].requestId,requests[1].requestId);
+ assert.equal(await p.evaluate(()=>window.auditCalls.filter(a=>a[1]==='reachGoal'&&a[2]==='lead_delivered').length),0);
+ await p.locator('[name=name]').fill('Изменённый тест');
+ await p.locator('form button[type=submit]').click();
+ await p.getByText('Новая отправка может создать ещё одну заявку.',{exact:false}).waitFor();
+ assert.equal(requests.length,2);
+ assert.equal(await p.locator('[name=name]').inputValue(),'Изменённый тест');
+ await p.getByRole('button',{name:'Всё равно отправить новую заявку'}).click();
+ await p.getByText('2812-1234',{exact:true}).waitFor();
+ assert.equal(requests.length,3);assert.notEqual(requests[2].requestId,requests[0].requestId);
+ assert.equal(requests[2].name,'Изменённый тест');
  assert.equal(await p.evaluate(()=>window.auditCalls.filter(a=>a[1]==='reachGoal'&&a[2]==='lead_delivered').length),1);
  console.log('PASS campaign attribution, mocked failure/retry/success and delivery goal');
  for(const width of [360,390,430])for(const path of ['/price/','/raspisanie/','/'])for(const scale of [100,200]){

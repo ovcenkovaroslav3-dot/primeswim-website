@@ -250,6 +250,7 @@ test('одновременные повторы одного ключа не с�
   const duplicate = await handler(request);
   assert.equal(duplicate.status, 409);
   assert.equal(JSON.parse(duplicate.body).ok, false);
+  assert.equal(JSON.parse(duplicate.body).code, 'request_in_flight');
   assert.equal(sends, 1);
   finish({ ok: true });
   const delivered = await first;
@@ -300,5 +301,18 @@ test('одинаковый ключ другого содержимого не �
   assert.equal(conflict.status, 409);
   assert.equal(JSON.parse(conflict.body).ok, false);
   assert.equal(JSON.parse(conflict.body).ticket, undefined);
+  assert.equal(JSON.parse(conflict.body).code, 'request_conflict');
   assert.equal(sends, 1);
+});
+
+test('истёкший ключ и лимиты освобождаются по времени', async () => {
+  let now = 1_800_000_000_000;
+  let sends = 0;
+  const handler = createLeadHandler({ env, now: () => now, deliver: async () => { sends += 1; return { ok: true }; } });
+  const request = post(lead({ name: 'Synthetic', phone: '00000000000' }));
+  assert.equal((await handler(request)).status, 200);
+  assert.equal(JSON.parse((await handler(request)).body).duplicate, true);
+  now += 3_600_001;
+  assert.equal(JSON.parse((await handler(request)).body).duplicate, undefined);
+  assert.equal(sends, 2);
 });

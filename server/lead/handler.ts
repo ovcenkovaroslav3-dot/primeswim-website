@@ -80,8 +80,26 @@ const tickets = new Map<string, { ticket: string; at: number; fingerprint: strin
 // Ограничено одним процессом/тёплым экземпляром; между экземплярами не синхронизируется.
 const inFlight = new Map<string, string>();
 const MAX_IN_FLIGHT = 256;
+const MAX_TRACKED_HITS = 10_000;
+const MAX_TRACKED_TICKETS = 4_096;
+let lastCleanup = -Infinity;
+
+function cleanupExpired(at: number): void {
+  if (at - lastCleanup < 60_000) return;
+  lastCleanup = at;
+  for (const [key, values] of hits) {
+    const cutoff = key.startsWith('ip:') ? IP_LIMIT.windowMs : PHONE_LIMIT.windowMs;
+    const fresh = values.filter((value) => at - value < cutoff);
+    if (fresh.length === 0) hits.delete(key);
+    else hits.set(key, fresh);
+  }
+  for (const [key, value] of tickets) {
+    if (at - value.at >= IDEMPOTENCY_TTL_MS) tickets.delete(key);
+  }
+}
 
 function tooOften(key: string, limit: { max: number; windowMs: number }, now: number): boolean {
+  if (!hits.has(key) && hits.size >= MAX_TRACKED_HITS) return true;
   const fresh = (hits.get(key) ?? []).filter((at) => now - at < limit.windowMs);
   if (fresh.length >= limit.max) {
     hits.set(key, fresh);
@@ -208,12 +226,13 @@ export function createLeadHandler(deps: HandlerDeps) {
 
     // Не возвращаем успех чужой или изменённой заявке с совпавшим ключом.
     // Отпечаток только в памяти, без логов и выдачи наружу.
+    cleanupExpired(at);
     const fingerprint = requestId ? createHash('sha256').update(JSON.stringify([
       input.name.trim(), normalizePhone(input.phone), input.age, input.program,
       input.comment, input.consent, readString(body, 'page'), readString(body, 'source'),
     ])).digest('hex') : '';
     const conflict = () => json(409, {
-      ok: false, message: 'Ключ заявки уже использован. Обновите форму и повторите попытку.',
+      ok: false, code: 'request_conflict', message: 'Ключ заявки уже использован. Уточните у администратора, получена ли предыдущая заявка.',
     }, origin);
     if (requestId) {
       const known = tickets.get(requestId);
@@ -225,11 +244,11 @@ export function createLeadHandler(deps: HandlerDeps) {
       if (inFlight.has(requestId)) {
         if (inFlight.get(requestId) !== fingerprint) return conflict();
         return json(409, {
-          ok: false,
+          ok: false, code: 'request_in_flight',
           message: 'Заявка уже отправляется. Дождитесь результата или повторите попытку.',
         }, origin);
       }
-      if (inFlight.size >= MAX_IN_FLIGHT) {
+      if (inFlight.size >= MAX_IN_FLIGHT || (tickets.size + inFlight.size >= MAX_TRACKED_TICKETS && !tickets.has(requestId))) {
         return json(503, { ok: false, message: 'Приём заявок занят. Повторите чуть позже.' }, origin);
       }
     }
@@ -300,10 +319,6 @@ export function createLeadHandler(deps: HandlerDeps) {
       }
 
       if (requestId) tickets.set(requestId, { ticket, at, fingerprint });
-      // чистим только по факту записи — отдельный таймер в функции не нужен
-      for (const [key, value] of tickets) {
-        if (at - value.at > IDEMPOTENCY_TTL_MS) tickets.delete(key);
-      }
 
       log(`lead: доставлена ${ticket}`);
       return json(200, { ok: true, ticket }, origin);
@@ -318,4 +333,5 @@ export function resetHandlerState(): void {
   hits.clear();
   tickets.clear();
   inFlight.clear();
+  lastCleanup = -Infinity;
 }
