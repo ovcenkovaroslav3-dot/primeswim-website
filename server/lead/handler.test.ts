@@ -234,3 +234,71 @@ test('в лог не попадают персональные данные', as
     assert.ok(!joined.includes(secret), `в логе не должно быть «${secret}»`);
   }
 });
+
+test('одновременные повторы одного ключа не создают вторую доставку', async () => {
+  let sends = 0;
+  let finish!: (result: DeliveryResult) => void;
+  const handler = createLeadHandler({
+    env,
+    deliver: () => {
+      sends += 1;
+      return new Promise<DeliveryResult>((resolve) => { finish = resolve; });
+    },
+  });
+  const request = post(lead({ name: 'Synthetic', phone: '00000000000' }));
+  const first = handler(request);
+  const duplicate = await handler(request);
+  assert.equal(duplicate.status, 409);
+  assert.equal(JSON.parse(duplicate.body).ok, false);
+  assert.equal(sends, 1);
+  finish({ ok: true });
+  const delivered = await first;
+  assert.equal(delivered.status, 200);
+  const replay = await handler(request);
+  assert.equal(replay.status, 200);
+  assert.equal(JSON.parse(replay.body).duplicate, true);
+  assert.equal(JSON.parse(replay.body).ticket, JSON.parse(delivered.body).ticket);
+  assert.equal(sends, 1);
+});
+
+test('после отказа или исключения разрешён новый запрос с тем же ключом', async () => {
+  let sends = 0;
+  const logs: string[] = [];
+  const handler = createLeadHandler({
+    env, log: (line) => logs.push(line),
+    deliver: async () => {
+      sends += 1;
+      if (sends === 1) return { ok: false, reason: 'rejected', detail: 'SYNTHETIC_PRIVATE' };
+      if (sends === 2) throw new Error('SYNTHETIC_PRIVATE');
+      return { ok: true };
+    },
+  });
+  const request = post(lead({ name: 'Synthetic', phone: '00000000000' }));
+  assert.equal((await handler(request)).status, 502);
+  assert.equal((await handler(request)).status, 502);
+  assert.equal((await handler(request)).status, 200);
+  assert.equal(sends, 3);
+  assert.ok(!logs.join(' ').includes('SYNTHETIC_PRIVATE'));
+});
+
+test('одинаковый ключ другого содержимого не получает успешный ответ', async () => {
+  let sends = 0;
+  let finish!: (result: DeliveryResult) => void;
+  const handler = createLeadHandler({
+    env, deliver: () => {
+      sends += 1;
+      return new Promise<DeliveryResult>((resolve) => { finish = resolve; });
+    },
+  });
+  const firstRequest = post(lead({ name: 'Synthetic A', phone: '00000000000' }));
+  const changedRequest = post(lead({ name: 'Synthetic B', phone: '00000000001' }));
+  const first = handler(firstRequest);
+  assert.equal((await handler(changedRequest)).status, 409);
+  finish({ ok: true });
+  assert.equal((await first).status, 200);
+  const conflict = await handler(changedRequest);
+  assert.equal(conflict.status, 409);
+  assert.equal(JSON.parse(conflict.body).ok, false);
+  assert.equal(JSON.parse(conflict.body).ticket, undefined);
+  assert.equal(sends, 1);
+});

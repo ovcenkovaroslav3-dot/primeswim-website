@@ -18,6 +18,8 @@
  * не нужна: нет базы — нечему утечь и нечего локализовать.
  */
 
+import { createHash } from 'node:crypto';
+
 import {
   LEAD_REQUEST_MAX_BYTES,
   normalizePhone,
@@ -74,7 +76,10 @@ const PHONE_LIMIT = { max: 3, windowMs: 60 * 60 * 1000 };
 const IDEMPOTENCY_TTL_MS = 15 * 60 * 1000;
 
 const hits = new Map<string, number[]>();
-const tickets = new Map<string, { ticket: string; at: number }>();
+const tickets = new Map<string, { ticket: string; at: number; fingerprint: string }>();
+// Ограничено одним процессом/тёплым экземпляром; между экземплярами не синхронизируется.
+const inFlight = new Map<string, string>();
+const MAX_IN_FLIGHT = 256;
 
 function tooOften(key: string, limit: { max: number; windowMs: number }, now: number): boolean {
   const fresh = (hits.get(key) ?? []).filter((at) => now - at < limit.windowMs);
@@ -201,11 +206,31 @@ export function createLeadHandler(deps: HandlerDeps) {
       return json(400, { ok: false, errors }, origin);
     }
 
+    // Не возвращаем успех чужой или изменённой заявке с совпавшим ключом.
+    // Отпечаток только в памяти, без логов и выдачи наружу.
+    const fingerprint = requestId ? createHash('sha256').update(JSON.stringify([
+      input.name.trim(), normalizePhone(input.phone), input.age, input.program,
+      input.comment, input.consent, readString(body, 'page'), readString(body, 'source'),
+    ])).digest('hex') : '';
+    const conflict = () => json(409, {
+      ok: false, message: 'Ключ заявки уже использован. Обновите форму и повторите попытку.',
+    }, origin);
     if (requestId) {
       const known = tickets.get(requestId);
       if (known && at - known.at < IDEMPOTENCY_TTL_MS) {
+        if (known.fingerprint !== fingerprint) return conflict();
         log(`lead: duplicate ${known.ticket}`);
         return json(200, { ok: true, ticket: known.ticket, duplicate: true }, origin);
+      }
+      if (inFlight.has(requestId)) {
+        if (inFlight.get(requestId) !== fingerprint) return conflict();
+        return json(409, {
+          ok: false,
+          message: 'Заявка уже отправляется. Дождитесь результата или повторите попытку.',
+        }, origin);
+      }
+      if (inFlight.size >= MAX_IN_FLIGHT) {
+        return json(503, { ok: false, message: 'Приём заявок занят. Повторите чуть позже.' }, origin);
       }
     }
 
@@ -252,28 +277,39 @@ export function createLeadHandler(deps: HandlerDeps) {
     );
 
     const deliver = deps.deliver ?? ((message: string) => deliverToMax(config, message));
-    const result = await deliver(text);
+    // До первого await: только один запрос с этим ключом входит в доставку.
+    if (requestId) inFlight.set(requestId, fingerprint);
+    try {
+      let result: DeliveryResult;
+      try {
+        result = await deliver(text);
+      } catch {
+        result = { ok: false, reason: 'unavailable', detail: 'delivery failed' };
+      }
 
-    if (!result.ok) {
-      log(`lead: доставка не удалась (${result.reason}): ${result.detail}`);
-      return json(
-        502,
-        {
-          ok: false,
-          message: 'Не удалось передать заявку. Позвоните или напишите нам напрямую.',
-        },
-        origin,
-      );
+      if (!result.ok) {
+        log(`lead: доставка не удалась (${result.reason})`);
+        return json(
+          502,
+          {
+            ok: false,
+            message: 'Не удалось передать заявку. Позвоните или напишите нам напрямую.',
+          },
+          origin,
+        );
+      }
+
+      if (requestId) tickets.set(requestId, { ticket, at, fingerprint });
+      // чистим только по факту записи — отдельный таймер в функции не нужен
+      for (const [key, value] of tickets) {
+        if (at - value.at > IDEMPOTENCY_TTL_MS) tickets.delete(key);
+      }
+
+      log(`lead: доставлена ${ticket}`);
+      return json(200, { ok: true, ticket }, origin);
+    } finally {
+      if (requestId) inFlight.delete(requestId);
     }
-
-    if (requestId) tickets.set(requestId, { ticket, at });
-    // чистим только по факту записи — отдельный таймер в функции не нужен
-    for (const [key, value] of tickets) {
-      if (at - value.at > IDEMPOTENCY_TTL_MS) tickets.delete(key);
-    }
-
-    log(`lead: доставлена ${ticket}`);
-    return json(200, { ok: true, ticket }, origin);
   };
 }
 
@@ -281,4 +317,5 @@ export function createLeadHandler(deps: HandlerDeps) {
 export function resetHandlerState(): void {
   hits.clear();
   tickets.clear();
+  inFlight.clear();
 }

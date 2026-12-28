@@ -93,15 +93,15 @@ export async function deliverToMax(
 
       if (response.ok) return { ok: true };
 
-      // Тело ответа читаем ради кода ошибки MAX — он попадёт в лог функции,
-      // и без него причину отказа не понять. Персональных данных в нём нет.
-      const detail = `HTTP ${response.status} ${(await response.text()).slice(0, 300)}`;
+      // Не читаем тело ошибки: оно может отражать заявку/секреты.
+      void response.body?.cancel().catch(() => {});
+      const detail = `HTTP ${response.status}`;
       if (response.status < 500) {
         return { ok: false, reason: 'rejected', detail };
       }
       lastDetail = detail;
-    } catch (error) {
-      lastDetail = error instanceof Error ? error.message : String(error);
+    } catch {
+      lastDetail = controller.signal.aborted ? 'timeout' : 'network error';
     } finally {
       clearTimeout(timer);
     }
