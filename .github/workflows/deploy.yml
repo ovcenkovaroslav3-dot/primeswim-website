@@ -76,6 +76,14 @@ jobs:
       - name: Тесты
         run: npm test
 
+      # Проверяем отдельный ZIP приёмника, не публикуем его и не подставляем
+      # рабочие переменные/секреты. Никакого доступа к Yandex Cloud или MAX.
+      - name: Сборка и проверка ZIP приёмника заявок
+        if: github.event_name == 'pull_request'
+        run: |
+          env -i PATH="$PATH" HOME="$HOME" npm run build:lead
+          env -i PATH="$PATH" node scripts/check-lead-bundle.mjs
+
       - name: Сборка статики
         run: npm run build
 
