@@ -79,10 +79,10 @@ const server = createServer((req, res) => {
       });
       res.writeHead(response.status, response.headers);
       res.end(response.body);
-    } catch (error) {
+    } catch {
       // Сюда попадать не должно: обработчик ловит свои ошибки сам. Но упасть
       // целиком из-за одной заявки нельзя — сервер обслуживает и следующие.
-      console.log(`lead: непредвиденная ошибка: ${error instanceof Error ? error.message : error}`);
+      console.log('lead: непредвиденная ошибка');
       res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ok: false, message: 'Внутренняя ошибка.' }));
     }

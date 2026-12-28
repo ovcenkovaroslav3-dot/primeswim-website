@@ -76,6 +76,14 @@ jobs:
       - name: Тесты
         run: npm test
 
+      # Проверяем отдельный ZIP приёмника, не публикуем его и не подставляем
+      # рабочие переменные/секреты. Никакого доступа к Yandex Cloud или MAX.
+      - name: Сборка и проверка ZIP приёмника заявок
+        if: github.event_name == 'pull_request'
+        run: |
+          env -i PATH="$PATH" HOME="$HOME" npm run build:lead
+          env -i PATH="$PATH" node scripts/check-lead-bundle.mjs
+
       - name: Сборка статики
         run: npm run build
 
@@ -98,6 +106,24 @@ jobs:
             sleep 1
           done
           BASE_URL=http://127.0.0.1:4322 npm run check:booking
+
+      # Только PR: отдельная статическая сборка с несуществующим тестовым endpoint.
+      # Playwright пропускает только локальное чтение и полностью подменяет POST.
+      - name: Синтетическая проверка повторных заявок
+        if: github.event_name == 'pull_request'
+        env:
+          NEXT_PUBLIC_LEAD_ENDPOINT: https://lead.test.invalid/lead
+          NEXT_PUBLIC_YANDEX_METRIKA_ID: '999999999'
+        run: |
+          npm run build
+          python3 -m http.server 4322 --bind 127.0.0.1 --directory out > retry-server.log 2>&1 &
+          server=$!
+          trap 'kill $server 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do
+            curl -fsS -o /dev/null http://127.0.0.1:4322/ && break
+            sleep 1
+          done
+          node scripts/check-lead-retry.mjs
 
       # Манифест страниц для IndexNow: адрес -> хэш того, что видит поисковик
       # (scripts/indexnow-manifest.mjs). Он должен попасть в артефакт Pages,

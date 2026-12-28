@@ -7,6 +7,7 @@ import { useConsent, useHydrated } from '@/lib/consent';
 import { PraimiSmall } from '../PraimiSmall';
 import { ArrowLink, buttonClass } from '../ui';
 import { readSource } from '@/lib/campaign-source';
+import { prepareLeadAttempt, readDeliveredTicket, type LeadAttempt } from '@/lib/lead-attempt';
 import { contacts } from '@/content/contacts';
 import { programOptions, validProgramIds, ageOptions, validAgeIds } from '@/content/programs';
 import { findSlot, slotOptions } from '@/content/schedule';
@@ -75,10 +76,9 @@ function fieldBorder(hasError: boolean) {
 }
 
 /**
- * Ключ запроса. Один на экземпляр формы: если сеть подвела и родитель
- * нажал «Отправить» второй раз, сервер узнает повтор и не создаст вторую
- * заявку. `randomUUID` есть не во всех старых браузерах — отсюда запасной
- * вариант, ключ не обязан быть криптостойким.
+ * Ключ одной версии заявки. Повтор неизменённой версии сохраняет ключ;
+ * изменённая версия после попытки отправки требует отдельного подтверждения.
+ * randomUUID недоступен в некоторых старых браузерах — есть запасной вариант.
  */
 function makeRequestId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
@@ -93,7 +93,7 @@ type Status = 'idle' | 'sending' | 'sent' | 'failed';
   оставляло кнопку в «Отправляем…» навсегда — родитель не видел ни успеха,
   ни ошибки и не получал запасного пути. Двадцать секунд с запасом
   покрывают холодный старт; после них показываем ошибку и контакты.
-  Повторная отправка безопасна: ключ запроса тот же, дубля не будет.
+  При неопределённом результате предыдущая заявка могла дойти: не обещаем отсутствие дублей.
 */
 const SEND_TIMEOUT_MS = 20_000;
 
@@ -250,7 +250,9 @@ export function LeadForm() {
     доходят до неё.
   */
   const formStarted = useRef(false);
-  const requestId = useRef(makeRequestId());
+  const attemptRef = useRef<LeadAttempt | null>(null);
+  const sendingRef = useRef(false);
+  const [pendingRetry, setPendingRetry] = useState<string | null>(null);
 
   const markStarted = () => {
     trackGoalOnce(formStarted, 'start_form');
@@ -298,9 +300,13 @@ export function LeadForm() {
     document.getElementById(`lead-${field}`)?.focus();
   }, [errors, status]);
 
-  const onSubmit = async (e: React.FormEvent) => {
+  const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (status === 'sending') return;
+    void submit();
+  };
+
+  const submit = async (confirmedPayload?: string) => {
+    if (sendingRef.current || status === 'sending') return;
 
     const found = validateLead(
       { ...values, comment, hpx7: trap },
@@ -322,6 +328,19 @@ export function LeadForm() {
       return;
     }
 
+    const payload = { ...values, comment, hpx7: trap, page: window.location.pathname, source: readSource() };
+    const payloadKey = JSON.stringify(payload);
+    const decision = prepareLeadAttempt(attemptRef.current, payloadKey, confirmedPayload, makeRequestId);
+    if (decision.kind === 'confirm') {
+      setPendingRetry(payloadKey);
+      setFailure('Предыдущая заявка могла дойти. Новая отправка может создать ещё одну заявку. Лучше уточнить у администратора или подтвердить новую отправку отдельно.');
+      setStatus('failed');
+      return;
+    }
+    attemptRef.current = decision.attempt;
+    setPendingRetry(null);
+    sendingRef.current = true;
+
     // A fresh valid submit is also an interaction, including autofill.
     const submitAnalytics = beginFormSubmit(formStarted);
     setStatus('sending');
@@ -335,27 +354,28 @@ export function LeadForm() {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         signal: controller.signal,
-        body: JSON.stringify({
-          ...values,
-          comment,
-          hpx7: trap,
-          requestId: requestId.current,
-          page: window.location.pathname,
-          source: readSource(),
-        }),
+        body: JSON.stringify({ ...payload, requestId: decision.attempt.id }),
       });
 
       const data = await response.json().catch(() => null);
 
-      if (response.ok && data?.ok) {
+      const deliveredTicket = readDeliveredTicket(response.ok, data);
+      if (deliveredTicket) {
         // единственное место, где имеем право сказать «заявка принята»:
         // сервер ответил и назвал её номер
-        setTicket(typeof data.ticket === 'string' ? data.ticket : '');
+        setTicket(deliveredTicket);
         setStatus('sent');
         submitAnalytics.delivered();
         return;
       }
 
+      if (response.status === 409 && data?.code === 'request_conflict') {
+        attemptRef.current = { ...decision.attempt, conflict: true };
+        setPendingRetry(payloadKey);
+        setFailure('Ключ заявки не принят. Предыдущая заявка могла дойти. Уточните у администратора или отдельно подтвердите новую отправку: возможен дубликат.');
+        setStatus('failed');
+        return;
+      }
       if (data?.errors) {
         setErrors(data.errors as LeadErrors);
         setStatus('idle');
@@ -364,9 +384,11 @@ export function LeadForm() {
       }
 
       setFailure(
-        typeof data?.message === 'string'
+        response.status >= 500
+          ? 'Сервер не подтвердил доставку. Заявка могла дойти. Уточните у администратора или повторите неизменённую заявку; возможен дубликат.'
+          : typeof data?.message === 'string'
           ? data.message
-          : 'Не получилось передать заявку. Всё заполненное сохранилось — попробуйте отправить ещё раз через минуту или напишите и позвоните нам напрямую.',
+          : 'Не удалось подтвердить доставку заявки. Всё заполненное сохранилось. Уточните у администратора или повторите отправку через минуту.',
       );
       setStatus('failed');
     } catch {
@@ -374,11 +396,12 @@ export function LeadForm() {
       // родителю нужен запасной путь
       setFailure(
         controller.signal.aborted
-          ? 'Сервер долго не отвечает. Попробуйте отправить ещё раз — дубля не будет — или напишите нам напрямую.'
-          : 'Заявка не ушла — похоже, пропала связь. Всё заполненное сохранилось: проверьте интернет и нажмите «Отправить» ещё раз — дубля не будет. Или напишите и позвоните нам напрямую.',
+          ? 'Сервер долго не отвечает. Заявка могла дойти. Уточните у администратора или повторите неизменённую заявку. Повтор может создать дубликат.'
+          : 'Связь прервалась, и доставка не подтверждена. Заявка могла дойти. Всё заполненное сохранилось. Уточните у администратора или повторите неизменённую заявку; возможен дубликат.',
       );
       setStatus('failed');
     } finally {
+      sendingRef.current = false;
       window.clearTimeout(timer);
       submitAnalytics.stop();
     }
@@ -829,8 +852,8 @@ export function LeadForm() {
         {status === 'failed' ? (
           /*
             Неудача показывается на месте, а не вместо формы: заполненные
-            поля остаются, и «Отправить» можно нажать ещё раз — ключ запроса
-            тот же, так что повтор не создаст вторую заявку.
+            поля остаются. Изменённая версия требует отдельного подтверждения,
+            а повтор неизменённой версии сохраняет ключ без гарантии exactly-once.
           */
           <div
             ref={failedRef}
@@ -839,6 +862,11 @@ export function LeadForm() {
             className="rounded-inset border border-red-300 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-900 dark:border-red-400 dark:bg-red-950/40 dark:text-red-200"
           >
             <p>{failure}</p>
+            {pendingRetry !== null ? (
+              <button type="button" disabled={sending} onClick={() => { void submit(pendingRetry); }} className="mt-3 font-medium link-draw underline-offset-4">
+                Всё равно отправить новую заявку
+              </button>
+            ) : null}
             <p className="mt-2">
               <a
                 href={contacts.phone.href}

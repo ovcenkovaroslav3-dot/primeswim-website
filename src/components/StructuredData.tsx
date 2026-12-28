@@ -8,6 +8,7 @@
  */
 
 import { site } from '@/content/site';
+import { serializeJsonLd } from '@/lib/json-ld';
 import { contacts } from '@/content/contacts';
 import { coaches } from '@/content/coaches';
 import { prices } from '@/content/prices';
@@ -30,7 +31,7 @@ export function JsonLd({ data }: { data: object }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
     />
   );
 }
