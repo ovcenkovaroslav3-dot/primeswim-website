@@ -82,7 +82,10 @@ test('production form wiring: fresh valid submit marks start before POST, delive
   const source = readFileSync(new URL('../src/components/sections/LeadForm.tsx', import.meta.url), 'utf8');
   const submit = source.slice(source.indexOf('const onSubmit = '));
   assert.match(submit, /if \(Object\.keys\(found\)\.length > 0\)[\s\S]*?return;[\s\S]*?beginFormSubmit\(formStarted\);[\s\S]*?await fetch\(endpoint,/);
-  assert.match(submit, /if \(response\.ok && data\?\.ok\) \{[\s\S]*?submitAnalytics\.delivered\(\);/);
+  assert.match(submit, /const deliveredTicket = readDeliveredTicket\(response\.ok, data\);\s*if \(deliveredTicket\) \{[^}]*?setTicket\(deliveredTicket\);[^}]*?setStatus\('sent'\);[^}]*?submitAnalytics\.delivered\(\);[^}]*?return;\s*\}/);
+  const guard = readFileSync(new URL('../src/lib/lead-attempt.ts', import.meta.url), 'utf8');
+  assert.match(guard, /if \(!responseOk \|\| typeof data !== 'object' \|\| data === null\) return null;/);
+  assert.match(guard, /value\.ok === true && typeof value\.ticket === 'string' && \/\^\\d\{4\}-\\d\{4\}\$\/\.test\(value\.ticket\)/);
   assert.equal((source.match(/submitAnalytics\.delivered\(\)/g) || []).length, 1);
   assert.match(source, /trackGoalOnce\(formStarted, 'start_form'\)/);
   assert.match(source, /analyticsConsent !== 'granted'[\s\S]*?new IntersectionObserver/);
