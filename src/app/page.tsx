@@ -64,6 +64,7 @@ export default function HomePage() {
     <>
       <StructuredData />
       <Hero />
+      <p className="mx-auto w-full max-w-[75rem] px-4 py-3 text-sm font-semibold text-ink sm:px-6">Занятия возобновляем 11 января. Заявки принимаем</p>
       <ProofStrip />
       <Programs />
       <PlanPreview />
