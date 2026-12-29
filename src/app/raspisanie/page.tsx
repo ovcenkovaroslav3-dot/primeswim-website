@@ -23,6 +23,7 @@ export default function SchedulePage() {
             { label: 'Расписание' },
           ]}
         />
+        <p className="mt-4 text-sm font-semibold text-ink">Занятия возобновляем 11 января. Заявки принимаем</p>
       </div>
 
       <Schedule headingAs="h1" />
